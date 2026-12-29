@@ -7,6 +7,7 @@ import 'providers/expense_provider.dart';
 import 'providers/language_provider.dart';
 import 'utils/app_theme.dart';
 import 'views/auth/login_screen.dart';
+import 'views/auth/upgrade_plan_screen.dart';
 import 'views/main_navigation_screen.dart';
 import 'views/splash/splash_screen.dart';
 
@@ -59,9 +60,14 @@ class _ExpenseTrackerAppState extends State<ExpenseTrackerApp> {
                       ? const MainNavigationScreen(
                           key: ValueKey('main_nav_screen'),
                         )
-                      : const LoginScreen(
-                          key: ValueKey('login_screen'),
-                        )),
+                      : (auth.isPlanExpired
+                          ? const UpgradePlanScreen(
+                              key: ValueKey('upgrade_plan_screen'),
+                              isExpiredGate: true,
+                            )
+                          : const LoginScreen(
+                              key: ValueKey('mobile_auth_screen'),
+                            ))),
             ),
           );
         },

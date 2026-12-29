@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import '../api/payment_config.dart';
 import '../services/tamil_translator.dart';
 
 class AppStrings {
@@ -10,6 +11,9 @@ class AppStrings {
   static String navIncomeCategory(bool isTa) =>
       isTa ? 'வருமான வகை' : 'Income Category';
   static String navReports(bool isTa) => isTa ? 'அறிக்கை' : 'Reports';
+  static String navSubscription(bool isTa) =>
+      isTa ? 'சந்தா விவரங்கள்' : 'Subscription Details';
+  static String navMore(bool isTa) => isTa ? 'மேலும்' : 'More';
 
   // Dashboard
   static String thisMonthSpend(bool isTa) => isTa ? 'இந்த மாத செலவு' : "This month's Spend";
@@ -136,18 +140,35 @@ class AppStrings {
   static String createAccount(bool isTa) => isTa ? 'புதிய கணக்கு' : 'Create Account';
   static String joinSmartExpense(bool isTa) => isTa ? 'Thanvibiz Expense Tracker-ல் இணையுங்கள்' : 'Join Thanvibiz Expense Tracker';
   static String fullNameLabel(bool isTa) => isTa ? 'முழு பெயர்' : 'Full Name';
+  static String phoneLabel(bool isTa) => isTa ? 'மொபைல் எண்' : 'Mobile Number';
+  static String businessNameLabel(bool isTa) => isTa ? 'வணிகம் / கடை பெயர் (விருப்பம்)' : 'Business / Shop Name (Optional)';
   static String pleaseEnterName(bool isTa) => isTa ? 'உங்கள் பெயரை உள்ளிடவும்' : 'Please enter your name';
+  static String pleaseEnterPhone(bool isTa) => isTa ? 'சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்' : 'Please enter a valid 10-digit mobile number';
   static String pleaseEnterValidEmail(bool isTa) => isTa ? 'சரியான மின்னஞ்சலை உள்ளிடவும்' : 'Please enter a valid email';
   static String passwordMinLength(bool isTa) => isTa ? 'கடவுச்சொல் குறைந்தது 6 எழுத்துகள் இருக்க வேண்டும்' : 'Password must be at least 6 characters';
-  static String registerAndContinue(bool isTa) => isTa ? 'பதிவு செய்து தொடர்க' : 'Register & Continue';
+  static String registerAndContinue(bool isTa) => isTa
+      ? '₹${PaymentConfig.amountLabel} செலுத்த தொடர்க'
+      : 'Continue to Pay ₹${PaymentConfig.amountLabel}';
+  static String alreadyHaveAccount(bool isTa) => isTa ? 'ஏற்கனவே கணக்கு உள்ளதா?' : 'Already have an account?';
+  static String loginTab(bool isTa) => isTa ? 'உள்நுழைக' : 'Log In';
+  static String registerTab(bool isTa) => isTa ? 'பதிவு செய்க' : 'Register';
+  static String upgradePlanTitle(bool isTa) => isTa ? 'திட்டத்தை மேம்படுத்துக' : 'Upgrade Plan';
+  static String upgradeNowBtn(bool isTa) => isTa ? 'இப்போது மேம்படுத்துக' : 'Upgrade Now';
+  static String freeTrialBannerTitle(bool isTa) =>
+      isTa ? '3 நாட்கள் இலவச சோதனை!' : '3-Day Free Trial!';
+  static String sendOtpBtn(bool isTa) =>
+      isTa ? 'OTP அனுப்பி தொடர்க' : 'Get OTP & Continue';
+  static String verifyOtpBtn(bool isTa) =>
+      isTa ? 'OTP சரிபார்' : 'Verify OTP';
+  static String editProfileTitle(bool isTa) =>
+      isTa ? 'சுயவிவர விவரங்களைப் புதுப்பிக்க' : 'Update Profile Details';
+  static String saveProfileBtn(bool isTa) =>
+      isTa ? 'விவரங்களைச் சேமி' : 'Save Profile Details';
 
   // User Name Display
   static String displayUserName(String? name, bool isTa) {
     if (name == null || name.trim().isEmpty) {
-      return isTa ? 'பயனர்' : 'Demo User';
-    }
-    if (isTa && (name.toUpperCase() == 'DEMO' || name.toLowerCase() == 'demo user')) {
-      return 'டெமோ பயனர்';
+      return isTa ? 'பயனர்' : 'User';
     }
     return name;
   }

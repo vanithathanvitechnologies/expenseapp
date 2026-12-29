@@ -237,6 +237,20 @@ class _AddEditExpenseScreenState extends State<AddEditExpenseScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            expProv.errorMessage ??
+                (isTa
+                    ? 'செலவை சேமிக்க முடியவில்லை. இணைய இணைப்பை சரிபார்க்கவும்.'
+                    : 'Could not save expense. Please check your internet connection.'),
+          ),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
     }
   }
 

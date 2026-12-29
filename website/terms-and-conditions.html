@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms &amp; Conditions — Thanvibiz Expense Tracker</title>
+  <meta name="description" content="Terms and Conditions governing the use of Thanvibiz Expense Tracker, including the 3-day free trial, ₹200/month subscription, Razorpay payments, and user responsibilities." />
+  <link rel="icon" type="image/png" href="assets/app_icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #6C5CE7;
+      --primary-dark: #5443D6;
+      --accent: #16A34A;
+      --amber: #D97706;
+      --bg: #F8F7FD;
+      --bg-lilac: #F1EDFF;
+      --surface: #FFFFFF;
+      --surface-muted: #F4F1FC;
+      --border: #E8E2F8;
+      --border-strong: #D6CCF5;
+      --ink: #18153E;
+      --ink-secondary: #585D78;
+      --ink-muted: #8B90A8;
+      --shadow-xs: 0 2px 8px rgba(24, 21, 62, 0.04);
+      --shadow-sm: 0 12px 32px rgba(108, 92, 231, 0.08);
+      --max-w: 1120px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(860px 420px at 10% -4%, rgba(124, 58, 237, 0.12), transparent 60%),
+        radial-gradient(680px 380px at 92% 2%, rgba(6, 182, 212, 0.09), transparent 55%),
+        linear-gradient(180deg, #EFEAFF 0%, #F8F7FD 26%, #FFFFFF 100%);
+      color: var(--ink);
+      line-height: 1.72;
+      min-height: 100vh;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 74px;
+      gap: 16px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none !important;
+    }
+
+    .brand-logo-img {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--primary);
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      background: var(--bg-lilac);
+      color: var(--primary-dark);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none !important;
+      transition: background 0.2s ease;
+    }
+
+    .btn-back:hover {
+      background: #E4DBFF;
+    }
+
+    /* Header Banner */
+    .doc-hero {
+      padding: 46px 0 32px;
+    }
+
+    .doc-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .doc-hero h1 {
+      font-size: clamp(2rem, 3.6vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    /* Main Layout */
+    .doc-layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+      padding-bottom: 76px;
+    }
+
+    .toc-card {
+      position: sticky;
+      top: 96px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .toc-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toc-list a {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      padding: 5px 10px;
+      border-radius: 10px;
+      transition: all 0.18s ease;
+      text-decoration: none;
+    }
+
+    .toc-list a:hover {
+      background: var(--bg-lilac);
+      color: var(--primary-dark);
+    }
+
+    .doc-content {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 40px 42px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .doc-section {
+      scroll-margin-top: 96px;
+      padding-bottom: 28px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--surface-muted);
+    }
+
+    .doc-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .doc-section h2 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--bg-lilac);
+      color: var(--primary-dark);
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .doc-section p {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      margin-bottom: 12px;
+    }
+
+    .doc-section ul {
+      margin: 8px 0 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--ink-secondary);
+      font-size: 14.8px;
+    }
+
+    .doc-section li strong {
+      color: var(--ink);
+    }
+
+    .callout {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin: 16px 0;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+
+    .callout.amber {
+      background: #FFFBEB;
+      border-color: #FDE68A;
+      border-left-color: var(--amber);
+    }
+
+    /* Footer */
+    footer {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    @media (max-width: 900px) {
+      .doc-layout {
+        grid-template-columns: 1fr;
+      }
+      .toc-card {
+        position: static;
+      }
+      .doc-content {
+        padding: 28px 22px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .container {
+        padding: 0 16px;
+      }
+      .brand-logo-img {
+        height: 32px;
+      }
+      .nav-links {
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-link" aria-label="Thanvibiz Expense Tracker Home">
+        <img src="assets/thanvibiz_expense_tracker_logo.png" alt="Thanvibiz Expense Tracker" class="brand-logo-img" />
+      </a>
+
+      <nav class="nav-links" aria-label="Legal navigation">
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms-and-conditions.html" class="active">Terms &amp; Conditions</a>
+        <a href="index.html" class="btn-back">← Back to Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="doc-hero">
+      <div class="doc-eyebrow">Service Agreement</div>
+      <h1>Terms &amp; Conditions</h1>
+      <div class="doc-meta">
+        <span>Application: <strong>Thanvibiz Expense Tracker</strong></span>
+        <span>Effective Date: <strong>14 December 2026</strong></span>
+        <span>Last Updated: <strong>14 December 2026</strong></span>
+      </div>
+    </section>
+
+    <div class="doc-layout">
+      <aside class="toc-card" aria-label="Table of contents">
+        <div class="toc-title">On This Page</div>
+        <ul class="toc-list">
+          <li><a href="#acceptance">1. Acceptance of Terms</a></li>
+          <li><a href="#service">2. Description of Service</a></li>
+          <li><a href="#accounts">3. Accounts &amp; Security</a></li>
+          <li><a href="#trial-subscription">4. Free Trial &amp; Subscription</a></li>
+          <li><a href="#refunds">5. Cancellation &amp; Refunds</a></li>
+          <li><a href="#user-content">6. User Data &amp; Custom Logos</a></li>
+          <li><a href="#acceptable-use">7. Acceptable Use</a></li>
+          <li><a href="#disclaimer">8. Financial Disclaimer</a></li>
+          <li><a href="#ip">9. Intellectual Property</a></li>
+          <li><a href="#liability">10. Limitation of Liability</a></li>
+          <li><a href="#termination">11. Suspension &amp; Termination</a></li>
+          <li><a href="#governing-law">12. Governing Law &amp; Contact</a></li>
+        </ul>
+      </aside>
+
+      <article class="doc-content">
+        <section class="doc-section" id="acceptance">
+          <h2><span class="sec-num">1</span> Acceptance of Terms</h2>
+          <p>
+            These Terms &amp; Conditions ("Terms") form a legally binding agreement between you ("User", "you") and <strong>Thanvibiz Expense Tracker</strong> ("we", "our", "us") governing your access to and use of our Android app, Web app, Windows desktop app, and website.
+          </p>
+          <p>
+            By creating an account, starting a free trial, subscribing, or using the Service, you confirm that you have read, understood, and agreed to these Terms and our <a href="privacy-policy.html">Privacy Policy</a>. If you do not agree, please discontinue use of the Service.
+          </p>
+        </section>
+
+        <section class="doc-section" id="service">
+          <h2><span class="sec-num">2</span> Description of Service</h2>
+          <p>
+            Thanvibiz Expense Tracker provides digital tools for personal, employee, and small-business expense and income recording, English &amp; Tamil Voice-to-Expense input, category and budget organization, visual cash-flow reports, optional biometric app lock, custom business logo display, and cloud database synchronization.
+          </p>
+          <p>
+            We continuously improve the Service and may add, update, or refine features to maintain performance, security, and compatibility across platforms.
+          </p>
+        </section>
+
+        <section class="doc-section" id="accounts">
+          <h2><span class="sec-num">3</span> Eligibility, Accounts &amp; Security</h2>
+          <ul>
+            <li>You must provide accurate registration details, including a valid 10-digit Indian mobile number, name, and email address when upgrading or maintaining an account.</li>
+            <li>You are solely responsible for maintaining the confidentiality of your login credentials, OTP codes, and device biometric unlock settings, and for all activity conducted under your account.</li>
+            <li>You agree to notify us promptly at <a href="mailto:support@ttbilling.in">support@ttbilling.in</a> if you suspect any unauthorized access to your account.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="trial-subscription">
+          <h2><span class="sec-num">4</span> 3-Day Free Trial &amp; Monthly Subscription</h2>
+          <ul>
+            <li><strong>3-Day Free Trial:</strong> New users registering with an eligible mobile number receive a one-time 3-day free trial with full access to app features. No upfront payment is required to start the trial.</li>
+            <li><strong>Monthly Plan (₹200/month):</strong> To continue uninterrupted access after the trial ends, you may subscribe to the Monthly Plan priced at <strong>₹200 (INR) per month</strong>.</li>
+            <li><strong>Payment Processing:</strong> Subscription payments are securely processed via Razorpay (UPI/GPay, PhonePe, Paytm, Cards, NetBanking) or applicable app-store billing where required. Your subscription validity extends by 1 full calendar month immediately upon verified payment confirmation.</li>
+            <li><strong>Plan Renewal &amp; Expiry:</strong> If your trial or monthly validity expires without renewal, access to premium screens may be restricted until renewed, while your stored records remain protected under our retention policy.</li>
+            <li><strong>Price Changes:</strong> We reserve the right to adjust subscription pricing in the future with prior notice before your next billing period.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="refunds">
+          <h2><span class="sec-num">5</span> Cancellation &amp; Refund Policy</h2>
+          <div class="callout">
+            Because Thanvibiz Expense Tracker includes a full-featured <strong>3-Day Free Trial</strong> so you can evaluate all features before paying, monthly subscription payments (₹200/month) are generally <strong>non-refundable</strong> once activated for the active billing period.
+          </div>
+          <ul>
+            <li><strong>No Lock-In:</strong> You may stop renewing at any time. Your access remains active until the end of your current paid validity date.</li>
+            <li><strong>Duplicate / Failed Transactions:</strong> If you were charged twice due to a technical error, or if your payment was debited without your subscription being activated, please contact <a href="mailto:support@ttbilling.in">support@ttbilling.in</a> within <strong>7 days</strong> with your Razorpay Payment ID / UTR reference. Verified duplicate or unfulfilled charges will be refunded to your original payment method within 5–7 business days.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="user-content">
+          <h2><span class="sec-num">6</span> Your Data &amp; Custom Business Logos</h2>
+          <p>
+            You retain full ownership of all expense entries, income records, notes, categories, and custom business/shop logo images you enter or upload to the Service. By uploading a custom logo, you confirm that you have the lawful right to use that image and that it does not infringe third-party trademarks or contain unlawful content.
+          </p>
+          <p>
+            You grant us a limited license strictly to store, process, back up, and display your content back to you across your logged-in devices as necessary to operate the Service.
+          </p>
+        </section>
+
+        <section class="doc-section" id="acceptable-use">
+          <h2><span class="sec-num">7</span> Acceptable Use</h2>
+          <p>You agree not to:</p>
+          <ul>
+            <li>Use the Service for any unlawful, fraudulent, or unauthorized financial purpose.</li>
+            <li>Attempt to bypass trial limits, subscription checks, OTP verification, or payment signature verification.</li>
+            <li>Reverse engineer, decompile, scrape, overload, or disrupt our backend APIs, servers, or databases.</li>
+            <li>Upload malicious files, scripts, or abusive content into notes, categories, or logo fields.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="disclaimer">
+          <h2><span class="sec-num">8</span> Financial, Tax &amp; Voice Accuracy Disclaimer</h2>
+          <div class="callout amber">
+            <strong>Important Notice:</strong> Thanvibiz Expense Tracker is a record-keeping and personal/business tracking productivity tool. It does <strong>not</strong> provide certified accounting, auditing, GST filing, legal, or financial advisory services.
+          </div>
+          <ul>
+            <li>Voice-to-Expense NLP (English &amp; Tamil) is designed to save time, but speech recognition accuracy depends on microphone quality, background noise, and pronunciation. You are responsible for reviewing and confirming every parsed amount, category, and payment mode before saving.</li>
+            <li>You are responsible for verifying your records before using them for tax filing, payroll, or statutory business compliance.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="ip">
+          <h2><span class="sec-num">9</span> Intellectual Property</h2>
+          <p>
+            All software code, app interfaces, graphics, trademarks, the <strong>Thanvibiz Expense Tracker</strong> brand name, and official logos are the exclusive property of Thanvibiz and are protected under applicable Indian and international intellectual property laws. You are granted a limited, non-exclusive, non-transferable, revocable license to use the app solely for your lawful personal or internal business tracking.
+          </p>
+        </section>
+
+        <section class="doc-section" id="liability">
+          <h2><span class="sec-num">10</span> Service Availability &amp; Limitation of Liability</h2>
+          <p>
+            The Service is provided on an <strong>"as is"</strong> and <strong>"as available"</strong> basis. While we aim for high uptime and reliable cloud syncing, temporary interruptions may occur due to maintenance, internet outages, or third-party infrastructure issues.
+          </p>
+          <p>
+            To the fullest extent permitted by law, Thanvibiz shall not be liable for any indirect, incidental, consequential, or business-profit losses arising from your use of or inability to use the Service. Our total aggregate liability for any claim relating to the Service shall not exceed the subscription fees paid by you during the three (3) months immediately preceding the claim.
+          </p>
+        </section>
+
+        <section class="doc-section" id="termination">
+          <h2><span class="sec-num">11</span> Suspension &amp; Termination</h2>
+          <p>
+            We may suspend or terminate access if you materially breach these Terms, engage in payment fraud, or abuse our systems. You may stop using the Service or request permanent account deletion at any time as outlined in our <a href="privacy-policy.html#delete-account">Privacy Policy</a>.
+          </p>
+        </section>
+
+        <section class="doc-section" id="governing-law">
+          <h2><span class="sec-num">12</span> Governing Law, Updates &amp; Contact</h2>
+          <p>
+            These Terms are governed by and construed in accordance with the laws of <strong>India</strong>, and any disputes shall be subject to the exclusive jurisdiction of the competent courts in <strong>Tamil Nadu, India</strong>.
+          </p>
+          <p>
+            We may revise these Terms periodically by updating this page. Continued use of Thanvibiz Expense Tracker after changes are posted constitutes acceptance of the updated Terms.
+          </p>
+          <ul>
+            <li><strong>Service:</strong> Thanvibiz Expense Tracker</li>
+            <li><strong>Support Email:</strong> <a href="mailto:support@ttbilling.in">support@ttbilling.in</a></li>
+            <li><strong>Jurisdiction:</strong> Tamil Nadu, India</li>
+          </ul>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 Thanvibiz Expense Tracker. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms-and-conditions.html">Terms &amp; Conditions</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../api/payment_config.dart';
 import '../providers/auth_provider.dart';
 import '../providers/category_provider.dart';
 import '../providers/expense_provider.dart';
 import '../providers/language_provider.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_strings.dart';
+import 'auth/subscription_details_screen.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'expense/expense_list_screen.dart';
 import 'expense/voice_expense_sheet.dart';
@@ -30,6 +32,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     CategoryListScreen(categoryType: 'expense'),
     CategoryListScreen(categoryType: 'income'),
     ReportsScreen(),
+    SubscriptionDetailsScreen(),
   ];
 
   void _openVoiceExpense() {
@@ -38,6 +41,269 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => const VoiceExpenseSheet(),
+    );
+  }
+
+  void _selectTab(int index) {
+    setState(() => _currentIndex = index);
+    final userId = context.read<AuthProvider>().currentUser?.id ?? 1;
+    if (index == 2) {
+      context.read<ExpenseProvider>().fetchIncomes(userId: userId);
+    } else if (index == 3 || index == 4) {
+      context.read<CategoryProvider>().fetchCategories(userId: userId);
+    } else if (index == 5) {
+      final provider = context.read<ExpenseProvider>();
+      Future.wait([
+        provider.fetchExpenses(userId: userId, search: '', categoryId: 0),
+        provider.fetchIncomes(userId: userId),
+      ]);
+    }
+  }
+
+  void _openMoreMenu(bool isTa) {
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: AppStrings.navMore(isTa),
+      barrierColor: const Color(0xFF1E1B4B).withValues(alpha: 0.45),
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (ctx, animation, secondaryAnimation) {
+        final maxHeight = MediaQuery.of(ctx).size.height * 0.85;
+        return SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: 420,
+                  maxHeight: maxHeight,
+                ),
+                child: Material(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(28),
+                  elevation: 24,
+                  shadowColor: const Color(0xFF1E1B4B).withValues(alpha: 0.22),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Centered Popup Header
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(20, 18, 16, 14),
+                        decoration: const BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(
+                              color: Color(0xFFF1EEF9),
+                              width: 1,
+                            ),
+                          ),
+                        ),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Text(
+                              AppStrings.navMore(isTa),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textPrimary,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Material(
+                                color: const Color(0xFFF3F0FC),
+                                shape: const CircleBorder(),
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
+                                  onTap: () => Navigator.pop(ctx),
+                                  child: const SizedBox(
+                                    width: 34,
+                                    height: 34,
+                                    child: Icon(
+                                      Icons.close_rounded,
+                                      color: AppColors.textSecondary,
+                                      size: 20,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Scrollable Options List (prevents overflow on any viewport)
+                      Flexible(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _buildMoreOptionTile(
+                                ctx: ctx,
+                                icon: Icons.grid_view_rounded,
+                                iconColor: AppColors.primary,
+                                iconBg: const Color(0xFFEDE9FE),
+                                title: AppStrings.navCategory(isTa),
+                                subtitle: isTa
+                                    ? 'செலவு வகைகள் & பட்ஜெட்'
+                                    : 'Expense categories & budgets',
+                                index: 3,
+                              ),
+                              const SizedBox(height: 10),
+                              _buildMoreOptionTile(
+                                ctx: ctx,
+                                icon: Icons.category_rounded,
+                                iconColor: const Color(0xFF16A34A),
+                                iconBg: const Color(0xFFDCFCE7),
+                                title: AppStrings.navIncomeCategory(isTa),
+                                subtitle: isTa
+                                    ? 'வருமான வகைகள் & இலக்குகள்'
+                                    : 'Income categories & targets',
+                                index: 4,
+                              ),
+                              const SizedBox(height: 10),
+                              _buildMoreOptionTile(
+                                ctx: ctx,
+                                icon: Icons.insights_rounded,
+                                iconColor: const Color(0xFF0284C7),
+                                iconBg: const Color(0xFFE0F2FE),
+                                title: AppStrings.navReports(isTa),
+                                subtitle: isTa
+                                    ? 'செலவு & வருமான அறிக்கைகள்'
+                                    : 'Spending & income analytics',
+                                index: 5,
+                              ),
+                              const SizedBox(height: 10),
+                              _buildMoreOptionTile(
+                                ctx: ctx,
+                                icon: Icons.workspace_premium_rounded,
+                                iconColor: const Color(0xFFD97706),
+                                iconBg: const Color(0xFFFEF3C7),
+                                title: AppStrings.navSubscription(isTa),
+                                subtitle: _subscriptionSubtitle(isTa),
+                                index: 6,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+      transitionBuilder: (ctx, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
+  String _subscriptionSubtitle(bool isTa) {
+    final user = context.read<AuthProvider>().currentUser;
+    if (user != null && user.isTrial) {
+      final days = user.daysRemaining.clamp(0, 3);
+      return isTa
+          ? '3 நாள் இலவச சோதனை • $days நாட்கள் மீதம் (${user.subscriptionEnd ?? "-"})'
+          : '3-Day Free Trial • $days day(s) left (${user.subscriptionEnd ?? "-"})';
+    }
+    if (user?.subscriptionEnd != null && user!.subscriptionEnd!.isNotEmpty) {
+      final days = user.daysRemaining.clamp(0, 365);
+      return isTa
+          ? '₹${PaymentConfig.amountLabel}/மாதம் • $days நாட்கள் மீதம் (${user.subscriptionEnd})'
+          : '₹${PaymentConfig.amountLabel}/mo • $days day(s) left (${user.subscriptionEnd})';
+    }
+    return isTa
+        ? 'மாதாந்திர திட்டம் (₹${PaymentConfig.amountLabel}/மாதம்)'
+        : 'Monthly Plan (₹${PaymentConfig.amountLabel}/mo)';
+  }
+
+  Widget _buildMoreOptionTile({
+    required BuildContext ctx,
+    required IconData icon,
+    required Color iconColor,
+    required Color iconBg,
+    required String title,
+    required String subtitle,
+    required int index,
+  }) {
+    final isSelected = _currentIndex == index;
+    return InkWell(
+      onTap: () {
+        Navigator.pop(ctx);
+        _selectTab(index);
+      },
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFF3F0FF) : const Color(0xFFF9F8FE),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: isSelected ? AppColors.primary : AppColors.cardBorder,
+            width: isSelected ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(icon, color: iconColor, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              isSelected
+                  ? Icons.check_circle_rounded
+                  : Icons.arrow_forward_ios_rounded,
+              size: isSelected ? 22 : 14,
+              color: isSelected ? AppColors.primary : AppColors.textSecondary,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -87,7 +353,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 child: _buildNavItem(
                   icon: Icons.home_rounded,
                   label: AppStrings.navHome(isTa),
-                  index: 0,
+                  isSelected: _currentIndex == 0,
+                  onTap: () => _selectTab(0),
                 ),
               ),
               // 1. Expenses
@@ -95,40 +362,27 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 child: _buildNavItem(
                   icon: Icons.receipt_long_rounded,
                   label: AppStrings.navExpenses(isTa),
-                  index: 1,
+                  isSelected: _currentIndex == 1,
+                  onTap: () => _selectTab(1),
                 ),
               ),
+              const SizedBox(width: 56), // Gap for center docked button
               // 2. Income
               Expanded(
                 child: _buildNavItem(
                   icon: Icons.account_balance_wallet_rounded,
                   label: AppStrings.navIncome(isTa),
-                  index: 2,
+                  isSelected: _currentIndex == 2,
+                  onTap: () => _selectTab(2),
                 ),
               ),
-              const SizedBox(width: 48), // Gap for center docked button
-              // 3. Expense Categories
+              // More (Category, Income Category, Reports)
               Expanded(
                 child: _buildNavItem(
-                  icon: Icons.grid_view_rounded,
-                  label: AppStrings.navCategory(isTa),
-                  index: 3,
-                ),
-              ),
-              // 4. Income Categories
-              Expanded(
-                child: _buildNavItem(
-                  icon: Icons.category_rounded,
-                  label: AppStrings.navIncomeCategory(isTa),
-                  index: 4,
-                ),
-              ),
-              // 5. Analytics / Reports
-              Expanded(
-                child: _buildNavItem(
-                  icon: Icons.insights_rounded,
-                  label: AppStrings.navReports(isTa),
-                  index: 5,
+                  icon: Icons.more_horiz_rounded,
+                  label: AppStrings.navMore(isTa),
+                  isSelected: _currentIndex >= 3,
+                  onTap: () => _openMoreMenu(isTa),
                 ),
               ),
             ],
@@ -141,30 +395,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   Widget _buildNavItem({
     required IconData icon,
     required String label,
-    required int index,
+    required bool isSelected,
+    required VoidCallback onTap,
   }) {
-    final isSelected = _currentIndex == index;
     final color = isSelected ? AppColors.primary : const Color(0xFF9CA3AF);
 
     return InkWell(
-      onTap: () {
-        setState(() => _currentIndex = index);
-        final userId = context.read<AuthProvider>().currentUser?.id ?? 1;
-        if (index == 2) {
-          context.read<ExpenseProvider>().fetchIncomes(userId: userId);
-        } else if (index == 3 || index == 4) {
-          context.read<CategoryProvider>().fetchCategories(userId: userId);
-        } else if (index == 5) {
-          final provider = context.read<ExpenseProvider>();
-          Future.wait([
-            provider.fetchExpenses(userId: userId, search: '', categoryId: 0),
-            provider.fetchIncomes(userId: userId),
-          ]);
-        }
-      },
+      onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -179,7 +419,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: color,
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 ),
               ),

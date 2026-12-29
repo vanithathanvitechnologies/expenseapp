@@ -76,6 +76,21 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 );
+              } else if (mounted) {
+                final err = context.read<ExpenseProvider>().errorMessage;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      err ??
+                          (isTa
+                              ? 'செலவை நீக்க முடியவில்லை'
+                              : 'Could not delete expense'),
+                    ),
+                    backgroundColor: AppColors.danger,
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                );
               }
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),

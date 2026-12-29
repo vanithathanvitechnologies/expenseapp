@@ -6,6 +6,8 @@ class StorageService {
   static const String _keyUser = 'saved_user_profile';
   static const String _keyBiometricEnabled = 'biometric_enabled';
   static const String _keyRememberEmail = 'remember_email';
+  static const String _keyRememberPhone = 'remember_phone';
+  static const String _keyRegisteredAccounts = 'local_registered_accounts_v1';
   static const String _keyLanguage = 'preferred_language';
   static const String _keyVoiceLanguage = 'preferred_voice_language';
 
@@ -48,6 +50,82 @@ class StorageService {
   static Future<String?> getRememberEmail() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_keyRememberEmail);
+  }
+
+  static Future<void> setRememberPhone(String phone) async {
+    final clean = UserModel.normalizePhone(phone);
+    if (clean.isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_keyRememberPhone, clean);
+  }
+
+  static Future<String?> getRememberPhone() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_keyRememberPhone);
+  }
+
+  static Future<void> saveLocalAccount(Map<String, dynamic> account) async {
+    final email = (account['email'] ?? '').toString().trim().toLowerCase();
+    final phone = UserModel.normalizePhone((account['phone'] ?? '').toString());
+    if (email.isEmpty && phone.isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_keyRegisteredAccounts);
+    Map<String, dynamic> all = {};
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        all = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      } catch (_) {}
+    }
+    if (phone.length == 10) {
+      all['phone:$phone'] = account;
+    }
+    if (email.isNotEmpty && !email.endsWith('@mobile.thanvibiz.local')) {
+      all[email] = account;
+    }
+    await prefs.setString(_keyRegisteredAccounts, jsonEncode(all));
+  }
+
+  static Future<Map<String, dynamic>?> getLocalAccountByPhone(String phone) async {
+    final clean = UserModel.normalizePhone(phone);
+    if (clean.length != 10) return null;
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_keyRegisteredAccounts);
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final all = jsonDecode(raw) as Map;
+        final item = all['phone:$clean'];
+        if (item is Map) {
+          return Map<String, dynamic>.from(item);
+        }
+        // Scan values for matching phone if previously stored under email key
+        for (final val in all.values) {
+          if (val is Map) {
+            final vPhone = UserModel.normalizePhone((val['phone'] ?? '').toString());
+            if (vPhone == clean) {
+              return Map<String, dynamic>.from(val);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  static Future<Map<String, dynamic>?> getLocalAccount(String email) async {
+    final key = email.trim().toLowerCase();
+    if (key.isEmpty) return null;
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_keyRegisteredAccounts);
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final all = jsonDecode(raw) as Map;
+        final item = all[key];
+        if (item is Map) {
+          return Map<String, dynamic>.from(item);
+        }
+      } catch (_) {}
+    }
+    return null;
   }
 
   static Future<void> setLanguage(String lang) async {

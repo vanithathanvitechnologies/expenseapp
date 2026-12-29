@@ -19,8 +19,8 @@ CREATE TABLE IF NOT EXISTS `users` (
     `biometric_token` VARCHAR(255) NULL,
     `biometric_enabled` TINYINT(1) DEFAULT 0,
     `currency_symbol` VARCHAR(10) DEFAULT '₹',
-    `plan_name` VARCHAR(50) DEFAULT 'Monthly Plan',
-    `plan_amount` DECIMAL(10, 2) DEFAULT 100.00,
+    `plan_name` VARCHAR(50) DEFAULT '1 Month Plan (₹200/mo)',
+    `plan_amount` DECIMAL(10, 2) DEFAULT 200.00,
     `plan_months` INT DEFAULT 1,
     `subscription_start` DATE NULL,
     `subscription_end` DATE NULL,
@@ -127,29 +127,6 @@ INSERT INTO `categories` (`id`, `user_id`, `name`, `icon`, `color`, `type`, `bud
 (106, NULL, 'Bonus & Commission', 'card_giftcard', '#EC4899', 'income', 10000.00),
 (107, NULL, 'Other Income', 'account_balance_wallet', '#0D9488', 'income', 5000.00)
 ON DUPLICATE KEY UPDATE `name`=VALUES(`name`);
-
--- ------------------------------------------------------------
--- Sample Demo User (Password: password123, Plan: ₹100/month)
--- ------------------------------------------------------------
-INSERT INTO `users` (`id`, `name`, `email`, `phone`, `password_hash`, `biometric_token`, `biometric_enabled`, `currency_symbol`, `plan_name`, `plan_amount`, `plan_months`, `subscription_start`, `subscription_end`, `is_active`) VALUES
-(1, 'Demo User', 'demo@expense.com', '9876543210', '$2y$10$abcdefghijklmnopqrstuvwxyz1234567890abcdefghijklm', 'biometric_token_user_1', 1, '₹', 'Monthly Plan', 100.00, 1, CURDATE(), DATE_ADD(CURDATE(), INTERVAL 1 MONTH), 1)
-ON DUPLICATE KEY UPDATE `name`=VALUES(`name`);
-
--- ------------------------------------------------------------
--- Sample Expenses (Realistic Data for Dashboard & Reports)
--- ------------------------------------------------------------
-INSERT INTO `expenses` (`user_id`, `category_id`, `title`, `amount`, `expense_date`, `expense_time`, `payment_method`, `notes`, `is_voice_entry`, `voice_raw_text`) VALUES
-(1, 1, 'Lunch with team', 350.00, CURDATE(), '13:15:00', 'GPay/UPI', 'Biryani lunch', 1, 'Lunch biryani 350 rupees GPay'),
-(1, 2, 'Petrol bunk', 200.00, CURDATE(), '09:30:00', 'Cash', 'Bike fuel', 1, 'Petrol 200 rupees'),
-(1, 3, 'Vegetables & Milk', 420.00, CURDATE() - INTERVAL 1 DAY, '18:45:00', 'GPay/UPI', 'Daily groceries', 0, NULL),
-(1, 4, 'Mobile Recharge', 499.00, CURDATE() - INTERVAL 2 DAY, '11:00:00', 'GPay/UPI', 'Jio 84 days', 0, NULL),
-(1, 1, 'Tea & Snacks', 65.00, CURDATE() - INTERVAL 3 DAY, '16:30:00', 'Cash', 'Evening tea', 1, 'Tea snacks 65 rupees'),
-(1, 5, 'Cotton Shirt', 1299.00, CURDATE() - INTERVAL 4 DAY, '19:20:00', 'Card', 'Weekend shopping', 0, NULL),
-(1, 6, 'Medical Pharmacy', 340.00, CURDATE() - INTERVAL 5 DAY, '20:10:00', 'Cash', 'Painkiller & vitamins', 0, NULL),
-(1, 7, 'Cinema Tickets', 500.00, CURDATE() - INTERVAL 6 DAY, '18:00:00', 'GPay/UPI', 'Weekend show', 0, NULL),
-(1, 2, 'Auto Fare', 150.00, CURDATE() - INTERVAL 7 DAY, '10:00:00', 'Cash', 'Station travel', 1, 'Auto 150 rupees cash'),
-(1, 4, 'Electricity Bill', 1150.00, CURDATE() - INTERVAL 10 DAY, '14:00:00', 'Net Banking', 'TNEB bill', 0, NULL),
-(1, 3, 'Supermarket Mart', 2450.00, CURDATE() - INTERVAL 14 DAY, '21:00:00', 'Card', 'Monthly groceries', 0, NULL);
 
 -- ------------------------------------------------------------
 -- Useful Stored Views for Dashboard & Reports

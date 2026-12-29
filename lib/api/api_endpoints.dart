@@ -4,6 +4,12 @@ class ApiEndpoints {
   static String get login => '${ApiConfig.baseUrl}/auth.php?action=login';
   static String get biometricLogin => '${ApiConfig.baseUrl}/auth.php?action=biometric_login';
   static String get register => '${ApiConfig.baseUrl}/auth.php?action=register';
+  static String get updateProfile => '${ApiConfig.baseUrl}/auth.php?action=update_profile';
+  static String get sendOtp => '${ApiConfig.baseUrl}/otp.php?action=send_otp';
+  static String get verifyOtp => '${ApiConfig.baseUrl}/otp.php?action=verify_otp';
+  static String get razorpayConfig => '${ApiConfig.baseUrl}/razorpay.php?action=config';
+  static String get razorpayCreateOrder => '${ApiConfig.baseUrl}/razorpay.php?action=create_order';
+  static String get razorpayVerifyPayment => '${ApiConfig.baseUrl}/razorpay.php?action=verify_payment';
   static String checkStatus({int? userId, String? email}) {
     var url = '${ApiConfig.baseUrl}/auth.php?action=check_status';
     if (userId != null && userId > 0) url += '&user_id=$userId';

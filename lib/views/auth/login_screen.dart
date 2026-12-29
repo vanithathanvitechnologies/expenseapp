@@ -1,15 +1,22 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../../api/payment_config.dart';
+import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
+import '../../services/storage_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_strings.dart';
 import '../../widgets/expense_background.dart';
 import '../../widgets/thanvibiz_logo.dart';
-import 'register_screen.dart';
 import '../main_navigation_screen.dart';
+import 'upgrade_plan_screen.dart';
 
+/// Unified single Mobile Number authentication screen.
+/// - New mobile number -> Auto-registers with 3-Day Free Trial + auto-verifies OTP
+/// - Existing mobile number -> Auto-verifies OTP & logs into existing account
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -18,791 +25,257 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _emailController = TextEditingController(text: 'demo@expense.com');
-  final _passwordController = TextEditingController(text: 'password123');
-  final _formKey = GlobalKey<FormState>();
+  final _phoneFormKey = GlobalKey<FormState>();
+  final _emailFormKey = GlobalKey<FormState>();
+  final _phoneController = TextEditingController();
+  final _otpController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  bool _useEmailLogin = false;
   bool _obscurePassword = true;
+  bool _otpSent = false;
+  bool _isExistingUser = false;
+  bool _autoVerifying = false;
+  bool _smsSent = false;
+  String? _otpToken;
+  int? _expiresAt;
+  String? _expectedLocalOtp;
 
-  void _showPlanExpiredDialog(bool isTa) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        contentPadding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 68,
-              height: 68,
-              decoration: const BoxDecoration(
-                color: Color(0xFFFFE4E6),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.lock_clock_rounded,
-                color: AppColors.danger,
-                size: 36,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEDE9FE),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Text(
-                '₹100 / MONTH SUBSCRIPTION PLAN',
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
-                  letterSpacing: 0.6,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              isTa ? 'சந்தா திட்டம் முடிவடைந்தது!' : 'Subscription Plan Completed!',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              isTa
-                  ? 'உங்களின் ₹100/மாத சந்தா திட்டம் முடிவடைந்துவிட்டது. Thanvibiz UPI மூலம் ₹100 செலுத்தி புதுப்பிக்கவும். Admin கட்டணத்தை சரிபார்த்து உறுதி செய்தவுடன் உள்நுழையலாம்.'
-                  : 'Your ₹100/month subscription plan has completed. Pay ₹100 to Thanvibiz UPI below. Once Admin verifies and confirms your payment, your login will be activated.',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13,
-                height: 1.45,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  _openThanvibizUpiPaymentModal(isTa);
-                },
-                icon: const Icon(Icons.qr_code_scanner_rounded, color: Colors.white, size: 20),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-                label: Text(
-                  isTa ? '💳 Thanvibiz UPI மூலம் ₹100 செலுத்துக' : '💳 Pay ₹100 via Thanvibiz UPI',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Colors.white),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(
-                isTa ? 'மூடுக' : 'Close',
-                style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+  int _resendSeconds = 0;
+  Timer? _resendTimer;
+  Timer? _autoVerifyTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRememberedCredentials();
   }
 
-  void _showPaymentPendingDialog(bool isTa) {
-    final auth = context.read<AuthProvider>();
-    final pendingUser = auth.expiredOrPendingUser;
-    final paidAmt = (pendingUser?.paymentAmount ?? 100).toStringAsFixed(0);
-    final paidDate = pendingUser?.paymentDate ?? 'Just now';
-    final paidUtr = pendingUser?.paymentUtr ?? '-';
-    final paidApp = pendingUser?.paymentApp ?? 'UPI';
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        contentPadding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 68,
-              height: 68,
-              decoration: const BoxDecoration(
-                color: Color(0xFFFEF3C7),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.hourglass_top_rounded,
-                color: Color(0xFFD97706),
-                size: 36,
-              ),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFEF3C7),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                isTa ? 'ADMIN உறுதிப்படுத்தலுக்காக காத்திருக்கிறது' : 'WAITING FOR ADMIN CONFIRMATION',
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFFB45309),
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              isTa ? 'UPI கட்டணம் சமர்ப்பிக்கப்பட்டது!' : 'UPI Payment Submitted!',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF9F8FE),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.cardBorder),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Amount Paid: ₹$paidAmt ($paidApp)', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.primary)),
-                  const SizedBox(height: 4),
-                  Text('UTR / UPI Ref: $paidUtr', style: const TextStyle(fontSize: 12, color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text('Payment Date: $paidDate', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              isTa
-                  ? 'உங்கள் கட்டண விவரங்கள் Web Admin-க்கு அனுப்பப்பட்டுள்ளது. Admin தொகை வந்ததை சரிபார்த்து Confirm செய்த பிறகே செயலியில் உள்நுழைய (Login) முடியும்.'
-                  : 'Your payment details have been sent to the Web Admin Portal. Once Admin checks that the amount is received and confirms it, your app login will work.',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 12.5,
-                height: 1.45,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 46,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(ctx),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-                child: Text(
-                  isTa ? 'சரி (OK)' : 'Got It',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+  Future<void> _loadRememberedCredentials() async {
+    final savedPhone = await StorageService.getRememberPhone();
+    final savedEmail = await StorageService.getRememberEmail();
+    if (!mounted) return;
+    if (savedPhone != null && savedPhone.trim().isNotEmpty) {
+      _phoneController.text = UserModel.normalizePhone(savedPhone);
+    }
+    if (savedEmail != null && savedEmail.trim().isNotEmpty) {
+      _emailController.text = savedEmail.trim();
+    }
+    setState(() {});
   }
 
-  Future<void> _openThanvibizUpiPaymentModal(bool isTa) async {
+  @override
+  void dispose() {
+    _resendTimer?.cancel();
+    _autoVerifyTimer?.cancel();
+    _phoneController.dispose();
+    _otpController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _startResendCooldown() {
+    _resendTimer?.cancel();
+    setState(() => _resendSeconds = 30);
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_resendSeconds <= 1) {
+        timer.cancel();
+        setState(() => _resendSeconds = 0);
+      } else {
+        setState(() => _resendSeconds--);
+      }
+    });
+  }
+
+  void _openUpgradeScreen() {
     final auth = context.read<AuthProvider>();
     final email = _emailController.text.trim().isNotEmpty
         ? _emailController.text.trim()
-        : (auth.expiredOrPendingUser?.email ?? '');
-    final upiConfig = await auth.getThanvibizUpiConfig();
-    if (!mounted) return;
-
-    final thanvibizUpiId = upiConfig['upi_id'] ?? 'thanvitechnologies7@okhdfcbank';
-    final merchantName = upiConfig['merchant_name'] ?? 'Thanvi Technologies';
-    final upiPhone = upiConfig['upi_phone'] ?? '8438164916';
-
-    int selectedMonths = 1;
-    String selectedUpiApp = 'Google Pay (GPay)';
-    final utrController = TextEditingController();
-    final senderController = TextEditingController(
-      text: auth.expiredOrPendingUser?.phone ?? '',
-    );
-    final sheetFormKey = GlobalKey<FormState>();
-    bool isSubmitting = false;
-
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetCtx) {
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            final double totalAmount = selectedMonths * 100.0;
-            final String upiUri =
-                'upi://pay?pa=${Uri.encodeComponent(thanvibizUpiId)}&pn=${Uri.encodeComponent(merchantName)}&am=${totalAmount.toStringAsFixed(0)}&cu=INR&tn=${Uri.encodeComponent("Thanvibiz ${selectedMonths}Mo Subscription - $email")}';
-            final String qrImageUrl =
-                'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${Uri.encodeComponent(upiUri)}';
-
-            return Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
-              ),
-              child: Container(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.9,
-                ),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(22, 16, 22, 26),
-                  child: Form(
-                    key: sheetFormKey,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Center(
-                          child: Container(
-                            width: 44,
-                            height: 5,
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade300,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Header
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    isTa
-                                        ? 'Thanvibiz UPI சந்தா கட்டணம்'
-                                        : 'Thanvibiz UPI Subscription Renewal',
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    email,
-                                    style: const TextStyle(
-                                      fontSize: 12.5,
-                                      color: AppColors.textSecondary,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                gradient: AppColors.primaryGradient,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                '₹${totalAmount.toStringAsFixed(0)}',
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Plan Duration Selector
-                        Text(
-                          isTa ? '1. சந்தா காலத்தைத் தேர்ந்தெடுக்கவும் (₹100/மாதம்)' : '1. Select Subscription Duration (₹100 / Month)',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [1, 3, 6, 12].map((m) {
-                            final isSelected = selectedMonths == m;
-                            return ChoiceChip(
-                              label: Text('$m ${m == 1 ? "Mo" : "Mos"} • ₹${m * 100}'),
-                              selected: isSelected,
-                              selectedColor: AppColors.primary,
-                              backgroundColor: const Color(0xFFF3F0FF),
-                              labelStyle: TextStyle(
-                                color: isSelected ? Colors.white : AppColors.textPrimary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                              ),
-                              onSelected: (val) {
-                                if (val) setModalState(() => selectedMonths = m);
-                              },
-                            );
-                          }).toList(),
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Thanvi Technologies Official UPI QR & UPI ID Box
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF8F7FF),
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: const Color(0xFFDDD6FE), width: 1.2),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                isTa
-                                    ? '2. Thanvibiz UPI-க்கு ₹${totalAmount.toStringAsFixed(0)} செலுத்தவும்'
-                                    : '2. Scan QR or Pay ₹${totalAmount.toStringAsFixed(0)} via UPI',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: AppColors.cardBorder),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.04),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Image.asset(
-                                    'assets/images/upi_qr.png',
-                                    width: 210,
-                                    fit: BoxFit.contain,
-                                    errorBuilder: (_, __, ___) => Image.network(
-                                      qrImageUrl,
-                                      width: 160,
-                                      height: 160,
-                                      fit: BoxFit.contain,
-                                      errorBuilder: (_, __, ___) => const SizedBox(
-                                        width: 140,
-                                        height: 140,
-                                        child: Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Icon(Icons.qr_code_2_rounded, size: 80, color: AppColors.primary),
-                                            Text('UPI QR Code', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                'Official UPI ID ($merchantName):',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 12,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: AppColors.cardBorder),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.account_balance_wallet_rounded, size: 16, color: AppColors.primary),
-                                    const SizedBox(width: 6),
-                                    Flexible(
-                                      child: SelectableText(
-                                        thanvibizUpiId,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 13,
-                                          color: AppColors.textPrimary,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    InkWell(
-                                      onTap: () {
-                                        Clipboard.setData(ClipboardData(text: thanvibizUpiId));
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text('UPI ID copied to clipboard: $thanvibizUpiId'),
-                                            behavior: SnackBarBehavior.floating,
-                                          ),
-                                        );
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFEDE9FE),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: const Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(Icons.copy_rounded, size: 13, color: AppColors.primary),
-                                            SizedBox(width: 4),
-                                            Text(
-                                              'Copy UPI',
-                                              style: TextStyle(
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.bold,
-                                                color: AppColors.primary,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Step 3: Enter Payment Reference Details for Admin Verification
-                        Text(
-                          isTa
-                              ? '3. பணம் செலுத்திய விவரங்களை உள்ளிடவும் (Admin சரிபார்க்க)'
-                              : '3. Enter Payment Details for Admin Verification',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: [
-                            'Google Pay (GPay)',
-                            'PhonePe',
-                            'Paytm',
-                            'BHIM / Other UPI',
-                          ].map((app) {
-                            final selected = selectedUpiApp == app;
-                            return ChoiceChip(
-                              label: Text(app),
-                              selected: selected,
-                              selectedColor: const Color(0xFF16A34A),
-                              backgroundColor: const Color(0xFFF1F5F9),
-                              labelStyle: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.bold,
-                                color: selected ? Colors.white : AppColors.textPrimary,
-                              ),
-                              onSelected: (v) {
-                                if (v) setModalState(() => selectedUpiApp = app);
-                              },
-                            );
-                          }).toList(),
-                        ),
-                        const SizedBox(height: 12),
-
-                        TextFormField(
-                          controller: utrController,
-                          decoration: InputDecoration(
-                            labelText: isTa
-                                ? 'UTR / UPI பரிவர்த்தனை எண் (12 இலக்கம்) *'
-                                : 'UTR / UPI Transaction Ref No. *',
-                            hintText: 'e.g. 431598234110',
-                            prefixIcon: const Icon(Icons.receipt_long_rounded, color: AppColors.primary, size: 20),
-                            fillColor: const Color(0xFFF9F8FE),
-                          ),
-                          validator: (v) => (v == null || v.trim().length < 4)
-                              ? (isTa ? 'UPI பரிவர்த்தனை எண்ணை உள்ளிடவும்' : 'Please enter valid UPI Ref / UTR number')
-                              : null,
-                        ),
-                        const SizedBox(height: 12),
-
-                        TextFormField(
-                          controller: senderController,
-                          decoration: InputDecoration(
-                            labelText: isTa
-                                ? 'உங்கள் மொபைல் எண் / UPI ID *'
-                                : 'Paid From Mobile No. / Sender UPI ID *',
-                            hintText: 'e.g. 9876543210 or name@okaxis',
-                            prefixIcon: const Icon(Icons.phone_android_rounded, color: AppColors.primary, size: 20),
-                            fillColor: const Color(0xFFF9F8FE),
-                          ),
-                          validator: (v) => (v == null || v.trim().isEmpty)
-                              ? (isTa ? 'மொபைல் எண் அல்லது UPI ID-ஐ உள்ளிடவும்' : 'Please enter your mobile number or UPI ID')
-                              : null,
-                        ),
-                        const SizedBox(height: 16),
-
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFFDE68A)),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.verified_user_rounded, color: Color(0xFFD97706), size: 18),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  isTa
-                                      ? 'கட்டணம் செலுத்திய பின் Admin தொகை வந்ததை சரிபார்த்து Confirm செய்த பிறகே உள்நுழைய (Login) முடியும்.'
-                                      : 'After submitting, Admin will verify payment receipt in Web Admin and confirm to unlock your login.',
-                                  style: const TextStyle(
-                                    fontSize: 11.5,
-                                    color: Color(0xFF92400E),
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                              if (upiPhone.isNotEmpty) ...[
-                                const SizedBox(height: 10),
-                                Text(
-                                  isTa
-                                      ? 'GPay / PhonePe எண் ($merchantName):'
-                                      : 'GPay / PhonePe Number ($merchantName):',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 12,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: AppColors.cardBorder),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(Icons.phone_android_rounded, size: 16, color: Color(0xFF16A34A)),
-                                      const SizedBox(width: 6),
-                                      Flexible(
-                                        child: SelectableText(
-                                          upiPhone,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w800,
-                                            fontSize: 13,
-                                            color: AppColors.textPrimary,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      InkWell(
-                                        onTap: () {
-                                          Clipboard.setData(ClipboardData(text: upiPhone));
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(
-                                              content: Text(isTa
-                                                  ? 'எண் நகலெடுக்கப்பட்டது: $upiPhone'
-                                                  : 'Number copied: $upiPhone'),
-                                              behavior: SnackBarBehavior.floating,
-                                            ),
-                                          );
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFFDCFCE7),
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                          child: const Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(Icons.copy_rounded, size: 13, color: Color(0xFF16A34A)),
-                                              SizedBox(width: 4),
-                                              Text(
-                                                'Copy Number',
-                                                style: TextStyle(
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Color(0xFF16A34A),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        SizedBox(
-                          height: 50,
-                          child: ElevatedButton.icon(
-                            onPressed: isSubmitting
-                                ? null
-                                : () async {
-                                    if (!sheetFormKey.currentState!.validate()) return;
-                                    setModalState(() => isSubmitting = true);
-                                    final ok = await auth.submitUpiPayment(
-                                      email: email,
-                                      planMonths: selectedMonths,
-                                      amount: totalAmount,
-                                      upiApp: selectedUpiApp,
-                                      utrNumber: utrController.text.trim(),
-                                      senderInfo: senderController.text.trim(),
-                                    );
-                                    setModalState(() => isSubmitting = false);
-                                    if (ok && mounted) {
-                                      Navigator.pop(sheetCtx);
-                                      _showPaymentPendingDialog(isTa);
-                                    }
-                                  },
-                            icon: isSubmitting
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                                  )
-                                : const Icon(Icons.check_circle_rounded, color: Colors.white),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF16A34A),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                            ),
-                            label: Text(
-                              isTa
-                                  ? '₹${totalAmount.toStringAsFixed(0)} செலுத்திவிட்டேன் • Admin-க்கு அனுப்புக'
-                                  : 'I Have Paid ₹${totalAmount.toStringAsFixed(0)} • Submit for Admin Confirmation',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
+        : auth.expiredOrPendingUser?.email;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (_) => UpgradePlanScreen(
+          isExpiredGate: true,
+          prefillEmail: email,
+        ),
+      ),
+      (route) => false,
     );
   }
 
-  Future<void> _handleBiometricLogin({required String type}) async {
-    final auth = Provider.of<AuthProvider>(context, listen: false);
-    final langProv = Provider.of<LanguageProvider>(context, listen: false);
-    final success = await auth.authenticateWithBiometrics(
-      email: _emailController.text.trim(),
+  Future<void> _sendOtp() async {
+    if (!_phoneFormKey.currentState!.validate()) return;
+    final auth = context.read<AuthProvider>();
+    final cleanPhone = UserModel.normalizePhone(_phoneController.text);
+
+    final res = await auth.sendMobileOtp(cleanPhone);
+    if (!mounted) return;
+
+    if (!res.success || res.data == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(res.message),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+      return;
+    }
+
+    final data = res.data!;
+    final autoVerify = data['auto_verify'] == true;
+    final otpCode = data['otp_code']?.toString();
+
+    setState(() {
+      _otpSent = true;
+      _isExistingUser = data['is_existing_user'] == true;
+      _smsSent = data['sms_sent'] == true;
+      _otpToken = data['otp_token']?.toString();
+      _expiresAt = int.tryParse(data['expires_at']?.toString() ?? '');
+      _expectedLocalOtp = otpCode;
+      _otpController.clear();
+      _autoVerifying = autoVerify && otpCode != null && otpCode.length == 6;
+    });
+    _startResendCooldown();
+
+    if (autoVerify && otpCode != null && otpCode.length == 6) {
+      _autoVerifyTimer?.cancel();
+      _autoVerifyTimer = Timer(const Duration(milliseconds: 850), () {
+        if (!mounted || !_otpSent) return;
+        _otpController.text = otpCode;
+        _verifyOtp(otpCode);
+      });
+    }
+  }
+
+  Future<void> _verifyOtp([String? manualOtp]) async {
+    final otp = (manualOtp ?? _otpController.text).trim();
+    final isTa = context.read<LanguageProvider>().isTamil;
+    if (!RegExp(r'^\d{6}$').hasMatch(otp)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isTa
+                ? 'தயவுசெய்து 6 இலக்க OTP எண்ணை உள்ளிடவும்'
+                : 'Please enter a valid 6-digit OTP',
+          ),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    final auth = context.read<AuthProvider>();
+    final cleanPhone = UserModel.normalizePhone(_phoneController.text);
+
+    final outcome = await auth.verifyMobileOtpAndEnter(
+      phone: cleanPhone,
+      otp: otp,
+      otpToken: _otpToken,
+      expiresAt: _expiresAt,
+      expectedLocalOtp: _expectedLocalOtp,
     );
-    if (success && mounted) {
-      Navigator.pushReplacement(
+
+    if (!mounted) return;
+    setState(() => _autoVerifying = false);
+
+    if (outcome == 'NEW_TRIAL_USER' || outcome == 'EXISTING_USER') {
+      final validTill = auth.currentUser?.subscriptionEnd ?? '';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            outcome == 'NEW_TRIAL_USER'
+                ? (isTa
+                    ? 'புதிய கணக்கு பதிவு செய்யப்பட்டது! 3 நாள் இலவச சோதனை ($validTill வரை) தொடங்கியது.'
+                    : 'Registered! Your 3-day free trial is active till $validTill.')
+                : (isTa ? 'மீண்டும் வருக! உள்நுழைவு வெற்றி.' : 'Welcome back!'),
+          ),
+          backgroundColor: AppColors.success,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+        (route) => false,
       );
-    } else if (mounted) {
-      if (auth.isPaymentPending) {
-        _showPaymentPendingDialog(langProv.isTamil);
-      } else if (auth.isPlanExpired) {
-        _showPlanExpiredDialog(langProv.isTamil);
-      } else if (auth.errorMessage != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(auth.errorMessage!),
-            backgroundColor: AppColors.danger,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-        );
-      }
+    } else if (outcome == 'PLAN_EXPIRED') {
+      _openUpgradeScreen();
+    } else if (auth.errorMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(auth.errorMessage!),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
     }
   }
 
   Future<void> _handlePasswordLogin() async {
-    if (!_formKey.currentState!.validate()) return;
-    final auth = Provider.of<AuthProvider>(context, listen: false);
-    final langProv = Provider.of<LanguageProvider>(context, listen: false);
+    if (!_emailFormKey.currentState!.validate()) return;
+    final auth = context.read<AuthProvider>();
     final success = await auth.login(
       _emailController.text.trim(),
       _passwordController.text.trim(),
     );
-    if (success && mounted) {
-      Navigator.pushReplacement(
+    if (!mounted) return;
+    if (success) {
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+        (route) => false,
       );
-    } else if (mounted) {
-      if (auth.isPaymentPending) {
-        _showPaymentPendingDialog(langProv.isTamil);
-      } else if (auth.isPlanExpired) {
-        _showPlanExpiredDialog(langProv.isTamil);
-      } else if (auth.errorMessage != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(auth.errorMessage!),
-            backgroundColor: AppColors.danger,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-        );
-      }
+    } else if (auth.isPlanExpired) {
+      _openUpgradeScreen();
+    } else if (auth.errorMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(auth.errorMessage!),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleBiometricLogin() async {
+    final auth = context.read<AuthProvider>();
+    final success = await auth.authenticateWithBiometrics(
+      email: _emailController.text.trim().isNotEmpty
+          ? _emailController.text.trim()
+          : null,
+    );
+    if (!mounted) return;
+    if (success) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+        (route) => false,
+      );
+    } else if (auth.isPlanExpired) {
+      _openUpgradeScreen();
+    } else if (auth.errorMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(auth.errorMessage!),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
     }
   }
 
@@ -811,397 +284,778 @@ class _LoginScreenState extends State<LoginScreen> {
     final auth = context.watch<AuthProvider>();
     final langProv = context.watch<LanguageProvider>();
     final isTa = langProv.isTamil;
+    final cleanPhone = UserModel.normalizePhone(_phoneController.text);
+    final isPhoneValid = UserModel.validateIndianMobile(cleanPhone) == null;
+    final isBusy = auth.isLoading || _autoVerifying;
 
     return Scaffold(
       body: ExpenseBackground(
         showFloatingElements: true,
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Thanvibiz Expense Brand Logo
-                  ThanvibizLogo(
-                    size: 88,
-                    showText: true,
-                    isTamil: isTa,
-                  ),
-                  const SizedBox(height: 28),
-
-                  // White Card Overlay matching screenshot
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(26),
-                      border: Border.all(color: AppColors.cardBorder, width: 1.2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF6C5CE7).withOpacity(0.08),
-                          blurRadius: 24,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Top Language Switcher
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        if (auth.isPaymentPending) ...[
-                          Container(
-                            margin: const EdgeInsets.only(bottom: 18),
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFFBEB),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: const Color(0xFFFDE68A), width: 1.2),
+                        GestureDetector(
+                          onTap: () => langProv.setLanguage(isTa ? 'en' : 'ta'),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: const Color(0xFFDDD6FE)),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Icon(Icons.hourglass_top_rounded, color: Color(0xFFD97706), size: 22),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            isTa
-                                                ? 'UPI கட்டணம் சமர்ப்பிக்கப்பட்டது • Admin ஒப்புதலுக்காக காத்திருக்கிறது'
-                                                : 'UPI Payment Submitted • Waiting for Admin Confirmation',
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 13,
-                                              color: Color(0xFFB45309),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            isTa
-                                                ? 'தொகை: ₹${(auth.expiredOrPendingUser?.paymentAmount ?? 100).toStringAsFixed(0)} | UTR: ${auth.expiredOrPendingUser?.paymentUtr ?? "-"}\nAdmin பணம் வந்ததை சரிபார்த்து Confirm செய்த பிறகே உள்நுழைய முடியும்.'
-                                                : 'Paid: ₹${(auth.expiredOrPendingUser?.paymentAmount ?? 100).toStringAsFixed(0)} | UTR: ${auth.expiredOrPendingUser?.paymentUtr ?? "-"}\nLogin will be unlocked once Admin verifies & confirms receipt in Web Admin.',
-                                            style: const TextStyle(
-                                              fontSize: 11.5,
-                                              color: Color(0xFF92400E),
-                                              height: 1.35,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
+                                Text(isTa ? '🇮🇳 ' : '🌐 '),
+                                Text(
+                                  isTa ? 'தமிழ்' : 'English',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.primary,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                        ] else if (auth.isPlanExpired) ...[
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+
+                    // Brand Logo
+                    Center(
+                      child: ThanvibizLogo(
+                        size: 80,
+                        showText: true,
+                        isTamil: isTa,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+
+                    // 3-Day Free Trial Highlight Banner
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 11,
+                      ),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFFECFDF5), Color(0xFFD1FAE5)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: const Color(0xFF6EE7B7),
+                          width: 1.1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
                           Container(
-                            margin: const EdgeInsets.only(bottom: 18),
-                            padding: const EdgeInsets.all(14),
+                            padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFF1F2),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: const Color(0xFFFECDD3), width: 1.2),
+                              color: const Color(0xFF10B981),
+                              borderRadius: BorderRadius.circular(12),
                             ),
+                            child: const Icon(
+                              Icons.card_giftcard_rounded,
+                              color: Colors.white,
+                              size: 18,
+                            ),
+                          ),
+                          const SizedBox(width: 11),
+                          Expanded(
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Icon(Icons.lock_clock_rounded, color: AppColors.danger, size: 22),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            isTa
-                                                ? 'சந்தா திட்டம் முடிவடைந்தது (₹100/மாதம்)'
-                                                : 'Subscription Plan Expired (₹100/Mo)',
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 13,
-                                              color: AppColors.danger,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 3),
-                                          Text(
-                                            isTa
-                                                ? 'Thanvibiz UPI மூலம் ₹100 செலுத்தவும். Admin பணம் வந்ததை சரிபார்த்து Confirm செய்த பின் உள்நுழையலாம்.'
-                                                : 'Pay ₹100 to Thanvibiz UPI below. Once Admin verifies receipt and confirms, you can log in.',
-                                            style: const TextStyle(
-                                              fontSize: 11.5,
-                                              color: Color(0xFF9F1239),
-                                              height: 1.35,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 12),
-                                ElevatedButton.icon(
-                                  onPressed: () => _openThanvibizUpiPaymentModal(isTa),
-                                  icon: const Icon(Icons.qr_code_scanner_rounded, size: 18, color: Colors.white),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primary,
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                Text(
+                                  AppStrings.freeTrialBannerTitle(isTa),
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF065F46),
                                   ),
-                                  label: Text(
-                                    isTa
-                                        ? '💳 Thanvibiz UPI மூலம் ₹100 செலுத்துக'
-                                        : '💳 Pay ₹100 via Thanvibiz UPI',
-                                    style: const TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  isTa
+                                      ? 'புதிய எண்ணிற்கு 3 நாள் இலவசம் • பின்னர் ₹${PaymentConfig.amountLabel}/மாதம்'
+                                      : 'New users get 3 days FREE • Then ₹${PaymentConfig.amountLabel}/month',
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF047857),
                                   ),
                                 ),
                               ],
                             ),
                           ),
                         ],
-                        // Email input
-                        TextFormField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          style: const TextStyle(color: AppColors.textPrimary),
-                          decoration: InputDecoration(
-                            labelText: AppStrings.emailLabel(isTa),
-                            prefixIcon: const Icon(Icons.email_outlined, color: AppColors.primary, size: 20),
-                            fillColor: const Color(0xFFF9F8FE),
-                          ),
-                          validator: (v) => (v == null || v.isEmpty) ? AppStrings.pleaseEnterValidEmail(isTa) : null,
-                        ),
-                        const SizedBox(height: 16),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
 
-                        // Password input
-                        TextFormField(
-                          controller: _passwordController,
-                          obscureText: _obscurePassword,
-                          style: const TextStyle(color: AppColors.textPrimary),
-                          decoration: InputDecoration(
-                            labelText: AppStrings.passwordLabel(isTa),
-                            prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppColors.primary, size: 20),
-                            fillColor: const Color(0xFFF9F8FE),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                                color: AppColors.textSecondary,
-                                size: 20,
-                              ),
-                              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                            ),
-                          ),
-                          validator: (v) => (v == null || v.isEmpty) ? AppStrings.passwordMinLength(isTa) : null,
+                    // Unified Auth Card
+                    Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(26),
+                        border: Border.all(
+                          color: AppColors.cardBorder,
+                          width: 1.2,
                         ),
-                        const SizedBox(height: 24),
-
-                        // MAIN LOGIN BUTTON
-                        Container(
-                          height: 52,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            gradient: AppColors.primaryGradient,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.primary.withOpacity(0.35),
-                                blurRadius: 15,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF6C5CE7).withValues(alpha: 0.08),
+                            blurRadius: 24,
+                            offset: const Offset(0, 10),
                           ),
-                          child: ElevatedButton(
-                            onPressed: auth.isLoading ? null : _handlePasswordLogin,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              shadowColor: Colors.transparent,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            ),
-                            child: auth.isLoading
-                                ? const SizedBox(
-                                    height: 22,
-                                    width: 22,
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                                  )
-                                : Text(
-                                    AppStrings.signInBtn(isTa),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!_useEmailLogin) ...[
+                            if (!_otpSent)
+                              _buildMobileEntryForm(isTa, isPhoneValid, isBusy)
+                            else
+                              _buildOtpVerifyForm(isTa, cleanPhone, isBusy),
+                          ] else ...[
+                            _buildEmailLoginForm(isTa, isBusy),
+                          ],
+
+                          // Biometric Quick Unlock (for returning users)
+                          if (auth.hasPreviouslyUsedApp) ...[
+                            const SizedBox(height: 20),
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Divider(color: Color(0xFFE5E1F5)),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                  ),
+                                  child: Text(
+                                    AppStrings.orUnlockWith(isTa),
                                     style: const TextStyle(
-                                      fontSize: 16,
+                                      fontSize: 11,
                                       fontWeight: FontWeight.bold,
-                                      letterSpacing: 0.3,
+                                      color: AppColors.textMuted,
+                                      letterSpacing: 0.8,
                                     ),
                                   ),
-                          ),
-                        ),
-
-                        // ==========================================
-                        // BELOW LOGIN BUTTON: THUMB & FACE LOGIN PICTORIAL
-                        // ==========================================
-                        const SizedBox(height: 22),
-                        Row(
-                          children: [
-                            const Expanded(child: Divider(color: Color(0xFFE5E1F5))),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 14),
-                              child: Text(
-                                AppStrings.orUnlockWith(isTa),
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.textMuted,
-                                  letterSpacing: 0.8,
                                 ),
-                              ),
+                                const Expanded(
+                                  child: Divider(color: Color(0xFFE5E1F5)),
+                                ),
+                              ],
                             ),
-                            const Expanded(child: Divider(color: Color(0xFFE5E1F5))),
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-
-                        // Thumb & Face Pictorial Buttons
-                        Row(
-                          children: [
-                            // Thumb / Fingerprint Button
-                            Expanded(
-                              child: InkWell(
-                                onTap: auth.isLoading ? null : () => _handleBiometricLogin(type: 'thumb'),
-                                borderRadius: BorderRadius.circular(16),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 10),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF3F0FF),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: InkWell(
+                                    onTap: isBusy ? null : _handleBiometricLogin,
                                     borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: const Color(0xFFDDD6FE), width: 1.2),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(6),
-                                        decoration: const BoxDecoration(
-                                          color: Colors.white,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: const Icon(
-                                          Icons.fingerprint_rounded,
-                                          color: AppColors.primary,
-                                          size: 20,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 12,
+                                        horizontal: 10,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFF3F0FF),
+                                        borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(
+                                          color: const Color(0xFFDDD6FE),
+                                          width: 1.2,
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      Flexible(
-                                        child: Text(
-                                          AppStrings.thumbLogin(isTa),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          const Icon(
+                                            Icons.fingerprint_rounded,
                                             color: AppColors.primary,
+                                            size: 20,
                                           ),
-                                        ),
+                                          const SizedBox(width: 6),
+                                          Flexible(
+                                            child: Text(
+                                              AppStrings.thumbLogin(isTa),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.bold,
+                                                color: AppColors.primary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-
-                            // Face Login Button
-                            Expanded(
-                              child: InkWell(
-                                onTap: auth.isLoading ? null : () => _handleBiometricLogin(type: 'face'),
-                                borderRadius: BorderRadius.circular(16),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 10),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF5F3FF),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: InkWell(
+                                    onTap: isBusy ? null : _handleBiometricLogin,
                                     borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: const Color(0xFFE9D5FF), width: 1.2),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(6),
-                                        decoration: const BoxDecoration(
-                                          color: Colors.white,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: const Icon(
-                                          Icons.face_rounded,
-                                          color: Color(0xFF9333EA),
-                                          size: 20,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 12,
+                                        horizontal: 10,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFF5F3FF),
+                                        borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(
+                                          color: const Color(0xFFE9D5FF),
+                                          width: 1.2,
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      Flexible(
-                                        child: Text(
-                                          AppStrings.faceLogin(isTa),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          const Icon(
+                                            Icons.face_rounded,
                                             color: Color(0xFF9333EA),
+                                            size: 20,
                                           ),
-                                        ),
+                                          const SizedBox(width: 6),
+                                          Flexible(
+                                            child: Text(
+                                              AppStrings.faceLogin(isTa),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.bold,
+                                                color: Color(0xFF9333EA),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ),
                                 ),
-                              ),
+                              ],
                             ),
                           ],
-                        ),
-                      ],
-                    ),
-                  ),
 
-                  const SizedBox(height: 24),
-
-                  // Register link
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        AppStrings.dontHaveAccount(isTa),
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const RegisterScreen()),
-                          );
-                        },
-                        child: Text(
-                          AppStrings.registerBtn(isTa),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
-                            fontSize: 13,
+                          // Subtle legacy Email/Password fallback
+                          const SizedBox(height: 10),
+                          Center(
+                            child: TextButton(
+                              onPressed: () {
+                                _autoVerifyTimer?.cancel();
+                                setState(() {
+                                  _useEmailLogin = !_useEmailLogin;
+                                  _otpSent = false;
+                                  _autoVerifying = false;
+                                });
+                              },
+                              child: Text(
+                                _useEmailLogin
+                                    ? (isTa
+                                        ? 'மொபைல் எண் OTP மூலம் தொடரவும்'
+                                        : 'Continue with Mobile Number & OTP')
+                                    : (isTa
+                                        ? 'மின்னஞ்சல் & கடவுச்சொல் மூலம் உள்நுழைக'
+                                        : 'Log in with Email & Password instead'),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Subtle info note
+                    Text(
+                      isTa
+                          ? 'உங்கள் பெயர் & மின்னஞ்சல் விவரங்களை ஆப் உள்ளே சென்ற பிறகு எப்போது வேண்டுமானாலும் சேர்க்கலாம்.'
+                          : 'You can add or update your name & email details anytime inside the app.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildMobileEntryForm(bool isTa, bool isPhoneValid, bool isBusy) {
+    return Form(
+      key: _phoneFormKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            isTa
+                ? 'மொபைல் எண்ணுடன் தொடரவும்'
+                : 'Continue with Mobile Number',
+            style: const TextStyle(
+              fontSize: 18.5,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            isTa
+                ? 'புதிய எண் என்றால் தானாக பதிவு ஆகி 3 நாள் இலவச சோதனை தொடங்கும். ஏற்கனவே பதிவு செய்த எண் என்றால் நேரடியாக உள்நுழையும்.'
+                : 'New mobile number automatically registers with a 3-day free trial. Existing number logs straight in.',
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          TextFormField(
+            controller: _phoneController,
+            keyboardType: TextInputType.phone,
+            maxLength: 10,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (_) => setState(() {}),
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 16.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.2,
+            ),
+            decoration: InputDecoration(
+              counterText: '',
+              labelText: '${AppStrings.phoneLabel(isTa)} *',
+              hintText: '9876543210',
+              prefixIcon: Container(
+                margin: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    right: BorderSide(color: Color(0xFFE5E1F5), width: 1.2),
+                  ),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('🇮🇳 ', style: TextStyle(fontSize: 16)),
+                    Text(
+                      '+91',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              suffixIcon: isPhoneValid
+                  ? const Icon(
+                      Icons.check_circle_rounded,
+                      color: Color(0xFF16A34A),
+                    )
+                  : null,
+              fillColor: const Color(0xFFF9F8FE),
+            ),
+            validator: (v) => UserModel.validateIndianMobile(v, isTa: isTa),
+          ),
+          const SizedBox(height: 20),
+
+          Container(
+            height: 52,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              gradient: AppColors.primaryGradient,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.35),
+                  blurRadius: 15,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: ElevatedButton.icon(
+              onPressed: isBusy ? null : _sendOtp,
+              icon: isBusy
+                  ? const SizedBox(
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              label: Text(
+                isTa ? 'OTP உடன் தொடரவும்' : 'Continue with OTP',
+                style: const TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOtpVerifyForm(bool isTa, String cleanPhone, bool isBusy) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Detected Account Mode Badge (New Registration vs Existing Login)
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: _isExistingUser
+                ? const Color(0xFFEDE9FE)
+                : const Color(0xFFECFDF5),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: _isExistingUser
+                  ? const Color(0xFFC4B5FD)
+                  : const Color(0xFFA7F3D0),
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                _isExistingUser
+                    ? Icons.verified_user_rounded
+                    : Icons.person_add_alt_1_rounded,
+                size: 16,
+                color: _isExistingUser
+                    ? AppColors.primary
+                    : const Color(0xFF059669),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _isExistingUser
+                      ? (isTa
+                          ? 'ஏற்கனவே உள்ள கணக்கு • உள்நுழைகிறது'
+                          : 'Existing account found • Logging you in')
+                      : (isTa
+                          ? 'புதிய எண் • 3 நாள் இலவச சோதனையுடன் பதிவு'
+                          : 'New number • Registering with 3-day free trial'),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: _isExistingUser
+                        ? AppColors.primaryDark
+                        : const Color(0xFF065F46),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isTa ? 'OTP சரிபார்ப்பு' : 'Verify OTP',
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '+91 $cleanPhone',
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            TextButton(
+              onPressed: isBusy
+                  ? null
+                  : () {
+                      _autoVerifyTimer?.cancel();
+                      setState(() {
+                        _otpSent = false;
+                        _autoVerifying = false;
+                        _otpController.clear();
+                      });
+                    },
+              child: Text(
+                isTa ? 'எண் மாற்று' : 'Change',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        TextFormField(
+          controller: _otpController,
+          keyboardType: TextInputType.number,
+          autofillHints: const [AutofillHints.oneTimeCode],
+          maxLength: 6,
+          textAlign: TextAlign.center,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 10,
+            color: AppColors.textPrimary,
+          ),
+          decoration: InputDecoration(
+            counterText: '',
+            labelText: isTa ? '6 இலக்க OTP' : '6-Digit OTP',
+            hintText: '• • • • • •',
+            fillColor: const Color(0xFFF9F8FE),
+          ),
+          onChanged: (val) {
+            if (val.length == 6 && !isBusy) {
+              _verifyOtp(val);
+            }
+          },
+        ),
+        const SizedBox(height: 10),
+
+        if (_autoVerifying)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                isTa
+                    ? 'OTP தானாக சரிபார்க்கப்படுகிறது...'
+                    : 'Auto-verifying OTP...',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+          )
+        else if (_smsSent)
+          Text(
+            isTa
+                ? 'SMS மூலம் அனுப்பப்பட்ட 6 இலக்க OTP-ஐ உள்ளிடவும்.'
+                : 'Enter the 6-digit SMS OTP sent to +91 $cleanPhone.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+          ),
+        const SizedBox(height: 16),
+
+        SizedBox(
+          height: 50,
+          child: ElevatedButton(
+            onPressed: isBusy ? null : () => _verifyOtp(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF16A34A),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            child: isBusy
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : Text(
+                    AppStrings.verifyOtpBtn(isTa),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+          ),
+        ),
+        const SizedBox(height: 6),
+
+        Center(
+          child: TextButton(
+            onPressed: (_resendSeconds > 0 || isBusy) ? null : _sendOtp,
+            child: Text(
+              _resendSeconds > 0
+                  ? (isTa
+                      ? '$_resendSeconds விநாடிகளில் மீண்டும் அனுப்பலாம்'
+                      : 'Resend OTP in ${_resendSeconds}s')
+                  : (isTa ? 'OTP மீண்டும் அனுப்புக' : 'Resend OTP'),
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.bold,
+                color: _resendSeconds > 0
+                    ? AppColors.textMuted
+                    : AppColors.primary,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmailLoginForm(bool isTa, bool isBusy) {
+    return Form(
+      key: _emailFormKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextFormField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            style: const TextStyle(color: AppColors.textPrimary),
+            decoration: InputDecoration(
+              labelText: AppStrings.emailLabel(isTa),
+              hintText: 'you@example.com',
+              prefixIcon: const Icon(
+                Icons.email_outlined,
+                color: AppColors.primary,
+                size: 20,
+              ),
+              fillColor: const Color(0xFFF9F8FE),
+            ),
+            validator: (v) => (v == null || v.trim().isEmpty)
+                ? AppStrings.pleaseEnterValidEmail(isTa)
+                : null,
+          ),
+          const SizedBox(height: 14),
+
+          TextFormField(
+            controller: _passwordController,
+            obscureText: _obscurePassword,
+            style: const TextStyle(color: AppColors.textPrimary),
+            decoration: InputDecoration(
+              labelText: AppStrings.passwordLabel(isTa),
+              prefixIcon: const Icon(
+                Icons.lock_outline_rounded,
+                color: AppColors.primary,
+                size: 20,
+              ),
+              fillColor: const Color(0xFFF9F8FE),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                  color: AppColors.textSecondary,
+                  size: 20,
+                ),
+                onPressed: () =>
+                    setState(() => _obscurePassword = !_obscurePassword),
+              ),
+            ),
+            validator: (v) => (v == null || v.isEmpty)
+                ? AppStrings.passwordMinLength(isTa)
+                : null,
+          ),
+          const SizedBox(height: 18),
+
+          Container(
+            height: 52,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              gradient: AppColors.primaryGradient,
+            ),
+            child: ElevatedButton(
+              onPressed: isBusy ? null : _handlePasswordLogin,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: isBusy
+                  ? const SizedBox(
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      AppStrings.signInBtn(isTa),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+            ),
+          ),
+        ],
       ),
     );
   }

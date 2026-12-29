@@ -1,0 +1,4644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thanvibiz Expense Tracker — Voice AI Expense &amp; Income App (English &amp; தமிழ்)</title>
+  <meta name="description" content="Track daily business and personal expenses &amp; income effortlessly with Tamil &amp; English Voice AI, Biometric Unlock, live cash-flow reports, and cloud MySQL sync. Start your 3-day free trial — just ₹200/month." />
+  <link rel="icon" type="image/png" href="assets/app_icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #6C5CE7;
+      --primary-dark: #5443D6;
+      --primary-light: #8C7CFF;
+      --violet-deep: #4C1D95;
+      --accent: #16A34A;
+      --accent-bright: #22C55E;
+      --cyan: #06B6D4;
+      --pink: #EC4899;
+      --amber: #F59E0B;
+      --danger: #EF4444;
+
+      --bg: #F8F7FD;
+      --bg-lilac: #F1EDFF;
+      --surface: #FFFFFF;
+      --surface-muted: #F4F1FC;
+      --border: #E8E2F8;
+      --border-strong: #D6CCF5;
+
+      --ink: #18153E;
+      --ink-secondary: #585D78;
+      --ink-muted: #8B90A8;
+
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+
+      --shadow-xs: 0 2px 8px rgba(24, 21, 62, 0.04);
+      --shadow-sm: 0 8px 24px rgba(108, 92, 231, 0.08);
+      --shadow-md: 0 18px 44px rgba(24, 21, 62, 0.10);
+      --shadow-lg: 0 28px 64px rgba(108, 92, 231, 0.18);
+      --max-w: 1180px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body.lang-ta {
+      font-family: 'Noto Sans Tamil', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Ambient top glow */
+    .page-backdrop {
+      position: relative;
+      overflow-x: clip;
+      background:
+        radial-gradient(900px 520px at 8% -4%, rgba(124, 58, 237, 0.14), transparent 60%),
+        radial-gradient(760px 460px at 94% 4%, rgba(6, 182, 212, 0.11), transparent 55%),
+        radial-gradient(600px 400px at 65% 22%, rgba(236, 72, 153, 0.06), transparent 60%),
+        linear-gradient(180deg, #EFEAFF 0%, #F8F7FD 22%, #FFFFFF 58%, #F8F7FD 100%);
+    }
+
+    /* ==================== NAVBAR ==================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.82);
+      border-bottom: 1px solid rgba(232, 226, 248, 0.85);
+      transition: box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .navbar.scrolled {
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 8px 30px rgba(24, 21, 62, 0.06);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 76px;
+      gap: 16px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-img {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .brand-fallback {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--ink);
+    }
+
+    .brand-fallback-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: color 0.2s ease;
+      position: relative;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Language Pill */
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      transition: all 0.2s ease;
+      line-height: 1.2;
+    }
+
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(108, 92, 231, 0.16);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #7C3AED 0%, #6C5CE7 100%);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(108, 92, 231, 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(108, 92, 231, 0.36);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #16A34A 0%, #22C55E 100%);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.28);
+    }
+
+    .btn-emerald:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(22, 163, 74, 0.36);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .btn-lg {
+      padding: 15px 28px;
+      font-size: 15px;
+      border-radius: 16px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: #fff;
+      padding: 16px 24px 24px;
+    }
+
+    .mobile-drawer.open {
+      display: block;
+    }
+
+    .mobile-drawer a {
+      display: block;
+      padding: 12px 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      border-bottom: 1px solid var(--surface-muted);
+    }
+
+    .mobile-drawer .btn {
+      width: 100%;
+      margin-top: 16px;
+    }
+
+    /* ==================== HERO ==================== */
+    .hero {
+      padding: 34px 0 54px;
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 8px;
+      max-width: 100%;
+      padding: 7px 14px 7px 8px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-xs);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .hero-pill-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #DCFCE7;
+      color: #15803D;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.35rem, 4.4vw, 3.65rem);
+      font-weight: 800;
+      line-height: 1.09;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+
+    body.lang-ta .hero h1 {
+      font-size: clamp(1.95rem, 3.4vw, 2.85rem);
+      line-height: 1.24;
+      letter-spacing: -0.01em;
+    }
+
+    .gradient-text {
+      background: linear-gradient(125deg, #6C5CE7 0%, #9333EA 52%, #EC4899 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-lead {
+      font-size: 17px;
+      line-height: 1.68;
+      color: var(--ink-secondary);
+      max-width: 540px;
+      margin-bottom: 30px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .hero-trust {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .trust-item svg {
+      width: 16px;
+      height: 16px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* ==================== INTERACTIVE PHONE MOCKUP ==================== */
+    .phone-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .phone-glow {
+      position: absolute;
+      width: min(390px, 100%);
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(108, 92, 231, 0.24) 0%, rgba(236, 72, 153, 0.10) 48%, transparent 72%);
+      filter: blur(22px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .phone-frame {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 348px;
+      background: #14122B;
+      border-radius: 40px;
+      padding: 10px;
+      box-shadow:
+        0 32px 72px rgba(24, 21, 62, 0.24),
+        0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+    }
+
+    .phone-notch {
+      width: 96px;
+      height: 22px;
+      background: #14122B;
+      border-radius: 0 0 16px 16px;
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .phone-notch::after {
+      content: '';
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: #2C294F;
+    }
+
+    .phone-screen {
+      background: linear-gradient(180deg, #E8E0FF 0%, #F5F2FF 30%, #F8F7FD 100%);
+      border-radius: 31px;
+      overflow: hidden;
+      min-height: 558px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .phone-topbar {
+      padding: 28px 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .phone-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .phone-brand img {
+      height: 22px;
+      width: auto;
+    }
+
+    .phone-date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .phone-body {
+      padding: 4px 13px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .app-hero-card {
+      background: linear-gradient(135deg, #7C3AED 0%, #6C5CE7 60%, #5B4CE4 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(108, 92, 231, 0.30);
+    }
+
+    .app-hero-card::after {
+      content: '';
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.10);
+      top: -36px;
+      right: -28px;
+    }
+
+    .app-hero-label {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.88;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .app-hero-badge {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .app-hero-amount {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 4px 0 8px;
+    }
+
+    .app-hero-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      opacity: 0.92;
+      gap: 8px;
+    }
+
+    .app-net-pill {
+      background: rgba(34, 197, 94, 0.22);
+      border: 1px solid rgba(134, 239, 172, 0.35);
+      color: #DCFCE7;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .app-stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .app-mini-stat {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+
+    .app-mini-stat span {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .app-mini-stat strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .app-mini-stat em {
+      font-style: normal;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Voice Quick Bar inside phone */
+    .app-voice-strip {
+      background: linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%);
+      border-radius: 16px;
+      padding: 10px 12px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+
+    .app-voice-strip:hover {
+      transform: scale(1.015);
+    }
+
+    .app-voice-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .app-mic-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .app-voice-strip h4 {
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .app-voice-strip p {
+      font-size: 10px;
+      opacity: 0.9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-voice-cta {
+      background: #fff;
+      color: #DB2777;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Donut Card inside phone */
+    .app-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    .app-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .app-card-head h4 {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .app-card-head span {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .donut-svg {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+    }
+
+    .donut-legend {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      gap: 6px;
+    }
+
+    .legend-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-secondary);
+      font-weight: 600;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .legend-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-val {
+      font-weight: 800;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    /* Tx rows inside phone */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      padding: 7px 8px;
+      border-radius: 13px;
+      background: #FAF9FE;
+      border: 1px solid #F0ECFA;
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .tx-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .tx-info {
+      min-width: 0;
+    }
+
+    .tx-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tx-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 112px;
+    }
+
+    .voice-chip {
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 1.5px 5px;
+      border-radius: 999px;
+      background: #FCE7F3;
+      color: #DB2777;
+      letter-spacing: 0.3px;
+      flex-shrink: 0;
+    }
+
+    .tx-sub {
+      font-size: 9.8px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .tx-amt {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .tx-amt.income {
+      color: var(--accent);
+    }
+
+    /* Phone bottom nav */
+    .phone-bottom-nav {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 8px 10px 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .phone-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 5px 4px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: all 0.2s ease;
+    }
+
+    .phone-tab svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .phone-tab.active {
+      background: var(--bg-lilac);
+      color: var(--primary);
+    }
+
+    /* ==================== STATS STRIP ==================== */
+    .metrics-strip {
+      padding: 0 0 64px;
+    }
+
+    .metrics-bar {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      overflow: hidden;
+    }
+
+    .metric-cell {
+      padding: 26px 24px;
+      position: relative;
+    }
+
+    .metric-cell:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 22%;
+      height: 56%;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .metric-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .metric-value span {
+      color: var(--primary);
+    }
+
+    .metric-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    /* ==================== SECTION HEADINGS ==================== */
+    section {
+      padding: 84px 0;
+    }
+
+    .section-header {
+      max-width: 680px;
+      margin: 0 auto 48px;
+      text-align: center;
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-lilac);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .section-eyebrow.pink {
+      background: #FCE7F3;
+      color: #BE185D;
+    }
+
+    .section-eyebrow.green {
+      background: #DCFCE7;
+      color: #15803D;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.8rem, 3.2vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    body.lang-ta .section-header h2 {
+      font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+      line-height: 1.3;
+    }
+
+    .section-header p {
+      font-size: 16px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    /* ==================== INTERACTIVE VOICE PLAYGROUND ==================== */
+    .voice-section {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF7FF 100%);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .voice-playground {
+      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 36px;
+      align-items: start;
+    }
+
+    .voice-input-panel h3 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .voice-input-panel .sub {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin-bottom: 20px;
+    }
+
+    .voice-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 8px 8px 8px 16px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      margin-bottom: 18px;
+    }
+
+    .voice-box:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.12);
+    }
+
+    .voice-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+      min-width: 0;
+    }
+
+    .voice-box input::placeholder {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .mic-trigger {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.30);
+      transition: transform 0.18s ease;
+    }
+
+    .mic-trigger:hover {
+      transform: scale(1.05);
+    }
+
+    .mic-trigger.listening {
+      animation: pulseMic 1.2s infinite;
+    }
+
+    @keyframes pulseMic {
+      0% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.55); }
+      70% { box-shadow: 0 0 0 16px rgba(236, 72, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
+    }
+
+    .sample-group-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .sample-chip {
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 0.18s ease;
+    }
+
+    .sample-chip:hover {
+      background: var(--bg-lilac);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .sample-chip.tamil {
+      background: #FDF2F8;
+      border-color: #FBCFE8;
+      color: #9D174D;
+    }
+
+    .sample-chip.tamil:hover {
+      background: #FCE7F3;
+      border-color: #EC4899;
+    }
+
+    .voice-status-note {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 22px;
+    }
+
+    /* Parsed Result Card */
+    .parsed-card {
+      background: linear-gradient(180deg, #FAF8FF 0%, #FFFFFF 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+    }
+
+    .parsed-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+
+    .parsed-header span {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .confidence-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #DCFCE7;
+      color: #15803D;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .parsed-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .parsed-field {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .parsed-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .parsed-field .val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .parsed-field .val.amount {
+      font-size: 20px;
+      color: var(--primary);
+    }
+
+    .cat-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .parsed-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .parsed-actions .btn {
+      flex: 1;
+    }
+
+    /* ==================== BENTO FEATURES ==================== */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+
+    .bento-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-xs);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
+
+    .feature-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+    }
+
+    .feature-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .fi-purple { background: #EFEAFF; color: #6C5CE7; }
+    .fi-pink   { background: #FCE7F3; color: #DB2777; }
+    .fi-green  { background: #DCFCE7; color: #16A34A; }
+    .fi-cyan   { background: #CFFAFE; color: #0891B2; }
+    .fi-amber  { background: #FEF3C7; color: #D97706; }
+    .fi-indigo { background: #E0E7FF; color: #4338CA; }
+
+    .bento-card h3 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .bento-card p {
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      line-height: 1.62;
+    }
+
+    .bento-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .mini-tag {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .bento-card.highlight {
+      background: linear-gradient(145deg, #1E1B4B 0%, #312E81 55%, #4C1D95 100%);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .bento-card.highlight h3 { color: #fff; }
+    .bento-card.highlight p { color: rgba(255, 255, 255, 0.82); }
+    .bento-card.highlight .mini-tag {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    /* ==================== HOW IT WORKS ==================== */
+    .steps-section {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .step-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 30px 26px;
+      position: relative;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 18px rgba(108, 92, 231, 0.25);
+    }
+
+    .step-card h3 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .step-card p {
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      line-height: 1.62;
+    }
+
+    /* ==================== INTERACTIVE REPORTS SECTION ==================== */
+    .reports-shell {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .reports-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .period-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .period-btn {
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      background: var(--surface-muted);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .period-btn:hover {
+      color: var(--primary);
+      border-color: var(--border-strong);
+    }
+
+    .period-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(108, 92, 231, 0.26);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+    }
+
+    .kpi-card .k-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    .kpi-card .k-val {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .kpi-card .k-val.green { color: var(--accent); }
+    .kpi-card .k-val.purple { color: var(--primary); }
+    .kpi-card .k-val.pink { color: var(--pink); }
+
+    .kpi-card .k-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .reports-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+    }
+
+    .report-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .report-panel h4 {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: var(--ink);
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .bar-row-head .amt {
+      color: var(--ink);
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #E8E3F7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==================== PRICING ==================== */
+    .pricing-section {
+      background: linear-gradient(180deg, #F6F3FF 0%, #FFFFFF 100%);
+      border-top: 1px solid var(--border);
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 440px));
+      justify-content: center;
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    .plan-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 28px;
+      padding: 34px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .plan-card.featured {
+      border: 2px solid var(--primary);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      background: linear-gradient(180deg, #FAF8FF 0%, #FFFFFF 42%);
+    }
+
+    .plan-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      width: fit-content;
+      margin-bottom: 14px;
+    }
+
+    .plan-badge.trial {
+      background: #DCFCE7;
+      color: #15803D;
+    }
+
+    .plan-badge.pro {
+      background: linear-gradient(135deg, #7C3AED, #6C5CE7);
+      color: #fff;
+    }
+
+    .plan-card h3 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .plan-desc {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin-bottom: 22px;
+    }
+
+    .plan-price {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 24px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .plan-price strong {
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .plan-card.featured .plan-price strong {
+      color: var(--primary);
+    }
+
+    .plan-price span {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .plan-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .plan-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .plan-list li svg {
+      width: 18px;
+      height: 18px;
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .razorpay-strip {
+      margin-top: 26px;
+      text-align: center;
+    }
+
+    .razorpay-box {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 20px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .razorpay-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pay-chip {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    /* ==================== PLATFORMS + FAQ ==================== */
+    .platforms-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 72px;
+    }
+
+    .platform-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .platform-card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .platform-card p {
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .faq-list {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .faq-item.open {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .faq-q {
+      width: 100%;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .faq-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-muted);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .faq-a {
+      display: none;
+      padding: 0 24px 20px;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      line-height: 1.68;
+    }
+
+    .faq-item.open .faq-a {
+      display: block;
+    }
+
+    /* ==================== ENQUIRY SECTION ==================== */
+    .enquiry-section {
+      background: linear-gradient(180deg, #FAF7FF 0%, #FFFFFF 100%);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .enquiry-shell {
+      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .enquiry-info {
+      background: linear-gradient(145deg, #1E1B4B 0%, #4C1D95 56%, #6C5CE7 100%);
+      border-radius: 24px;
+      padding: 34px 30px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .enquiry-info::before,
+    .enquiry-info::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .enquiry-info::before {
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.28), transparent 70%);
+      top: -90px;
+      right: -70px;
+    }
+
+    .enquiry-info::after {
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.26), transparent 70%);
+      bottom: -80px;
+      left: -70px;
+    }
+
+    .enquiry-info-top,
+    .enquiry-info-list,
+    .enquiry-info-footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .enquiry-info-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #E9D5FF;
+      margin-bottom: 16px;
+    }
+
+    .enquiry-info h3 {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .enquiry-info .info-sub {
+      font-size: 14px;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .enquiry-info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .enquiry-info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+    }
+
+    .enquiry-info-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .enquiry-info-item small {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 2px;
+    }
+
+    .enquiry-info-item strong,
+    .enquiry-info-item a {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      word-break: break-word;
+    }
+
+    .enquiry-info-item a:hover {
+      text-decoration: underline;
+    }
+
+    .enquiry-info-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .enquiry-trust-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.22);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: #BBF7D0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .enquiry-form-panel {
+      padding: 24px 26px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .enquiry-form-head {
+      margin-bottom: 22px;
+    }
+
+    .enquiry-form-head h3 {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .enquiry-form-head p {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .enquiry-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .enq-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .enq-field.full {
+      grid-column: span 2;
+    }
+
+    .enq-field label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .enq-req {
+      color: var(--danger);
+    }
+
+    .enq-input,
+    .enq-select,
+    .enq-textarea {
+      width: 100%;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      background: var(--bg);
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .enq-input::placeholder,
+    .enq-textarea::placeholder {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .enq-input:focus,
+    .enq-select:focus,
+    .enq-textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.12);
+    }
+
+    .enq-input.invalid,
+    .enq-select.invalid,
+    .enq-textarea.invalid {
+      border-color: var(--danger);
+      background: #FFF5F5;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.10);
+    }
+
+    .enq-textarea {
+      resize: vertical;
+      min-height: 112px;
+      line-height: 1.55;
+    }
+
+    .enq-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23585D78' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 40px;
+      cursor: pointer;
+    }
+
+    .enq-honey {
+      position: absolute !important;
+      left: -9999px !important;
+      width: 1px !important;
+      height: 1px !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .enq-status {
+      display: none;
+      margin-top: 16px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.55;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .enq-status.show {
+      display: flex;
+    }
+
+    .enq-status.success {
+      background: #DCFCE7;
+      border: 1px solid #86EFAC;
+      color: #166534;
+    }
+
+    .enq-status.error {
+      background: #FEE2E2;
+      border: 1px solid #FCA5A5;
+      color: #991B1B;
+    }
+
+    .enq-status.info {
+      background: #EDE9FE;
+      border: 1px solid #C4B5FD;
+      color: #4C1D95;
+    }
+
+    .enq-status a {
+      text-decoration: underline;
+      font-weight: 800;
+    }
+
+    .enq-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .enq-submit-btn {
+      min-width: 210px;
+    }
+
+    .enq-submit-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .enq-spinner {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      animation: enqSpin 0.75s linear infinite;
+      display: none;
+    }
+
+    .enq-submit-btn.loading .enq-spinner {
+      display: inline-block;
+    }
+
+    .enq-submit-btn.loading .enq-send-icon {
+      display: none;
+    }
+
+    @keyframes enqSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .enq-note {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .enq-note a {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .enq-note a:hover {
+      text-decoration: underline;
+    }
+
+    .footer-email-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .footer-email-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ==================== FINAL CTA ==================== */
+    .cta-section {
+      padding: 36px 0 88px;
+    }
+
+    .cta-banner {
+      background: linear-gradient(135deg, #1E1B4B 0%, #4C1D95 52%, #6C5CE7 100%);
+      border-radius: 32px;
+      padding: 58px 42px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 26px 60px rgba(76, 29, 149, 0.28);
+    }
+
+    .cta-banner::before,
+    .cta-banner::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .cta-banner::before {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.28), transparent 70%);
+      top: -120px;
+      left: -80px;
+    }
+
+    .cta-banner::after {
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.26), transparent 70%);
+      bottom: -140px;
+      right: -80px;
+    }
+
+    .cta-content {
+      position: relative;
+      z-index: 1;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .cta-banner h2 {
+      font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      margin-bottom: 14px;
+    }
+
+    .cta-banner p {
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.86);
+      margin-bottom: 28px;
+    }
+
+    .cta-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .btn-white {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .btn-white:hover {
+      transform: translateY(-2px);
+      background: #FAF8FF;
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-2px);
+    }
+
+    /* ==================== FOOTER ==================== */
+    footer {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 52px 0 32px;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 36px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .footer-brand p {
+      margin-top: 14px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      max-width: 310px;
+      line-height: 1.65;
+    }
+
+    .footer-col h4 {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-col a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: color 0.2s ease;
+    }
+
+    .footer-col a:hover {
+      color: var(--primary);
+    }
+
+    .footer-bottom {
+      padding-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* ==================== MODAL ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 18, 43, 0.58);
+      backdrop-filter: blur(8px);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 470px;
+      border-radius: 28px;
+      padding: 30px;
+      border: 1px solid var(--border);
+      box-shadow: 0 30px 70px rgba(20, 18, 43, 0.28);
+      position: relative;
+      animation: modalIn 0.24s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-lilac);
+      color: var(--primary);
+    }
+
+    .modal-card h3 {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      padding-right: 36px;
+    }
+
+    .modal-card .m-sub {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      margin-bottom: 20px;
+    }
+
+    .input-field {
+      margin-bottom: 14px;
+    }
+
+    .input-field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .phone-input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .phone-input-wrap:focus-within {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .phone-prefix {
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-secondary);
+      background: var(--surface-muted);
+      border-right: 1px solid var(--border);
+    }
+
+    .phone-input-wrap input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .modal-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .modal-divider::before,
+    .modal-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .modal-status {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .modal-status.error {
+      display: block;
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .modal-status.success {
+      display: block;
+      background: #DCFCE7;
+      color: #15803D;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1500;
+      background: #18153E;
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 18px 40px rgba(24, 21, 62, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      max-width: 380px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22C55E;
+      flex-shrink: 0;
+    }
+
+    /* Scroll reveal (safe progressive enhancement) */
+    .reveal-ready .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .reveal-ready .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 44px;
+      }
+      .hero-copy {
+        text-align: center;
+      }
+      .hero-lead {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .hero-cta-row,
+      .hero-trust {
+        justify-content: center;
+      }
+      .voice-playground,
+      .enquiry-shell {
+        grid-template-columns: 1fr;
+      }
+      .span-7, .span-5, .span-4, .span-6 {
+        grid-column: span 6;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .reports-split {
+        grid-template-columns: 1fr;
+      }
+      .footer-top {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links,
+      .nav-cta-desktop {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .metrics-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .metric-cell:nth-child(2)::after {
+        display: none;
+      }
+      .metric-cell:nth-child(1),
+      .metric-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+      .span-7, .span-5, .span-4, .span-6 {
+        grid-column: span 12;
+      }
+      .steps-grid,
+      .pricing-grid,
+      .platforms-row {
+        grid-template-columns: 1fr;
+      }
+      section {
+        padding: 64px 0;
+      }
+      .voice-playground,
+      .reports-shell {
+        padding: 22px;
+      }
+      .enquiry-shell {
+        padding: 12px;
+      }
+      .enquiry-info {
+        padding: 26px 22px;
+      }
+      .enquiry-form-panel {
+        padding: 18px 14px 16px;
+      }
+      .enquiry-form-grid {
+        grid-template-columns: 1fr;
+      }
+      .enq-field.full {
+        grid-column: span 1;
+      }
+      .enq-submit-btn {
+        width: 100%;
+      }
+      .cta-banner {
+        padding: 40px 24px;
+      }
+      .footer-top {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 0 16px;
+      }
+      .nav-inner {
+        height: 64px;
+        gap: 8px;
+      }
+      .brand-logo-img {
+        height: 30px;
+      }
+      .nav-actions {
+        gap: 8px;
+      }
+      .lang-btn {
+        padding: 5px 9px;
+        font-size: 11.5px;
+      }
+      .mobile-menu-btn {
+        width: 40px;
+        height: 40px;
+      }
+      .hero {
+        padding: 24px 0 44px;
+      }
+      .hero-pill {
+        border-radius: 16px;
+        padding: 8px 12px;
+        font-size: 11.5px;
+      }
+      .hero h1 {
+        font-size: 2rem;
+      }
+      .hero-lead {
+        font-size: 15px;
+      }
+      .parsed-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-cta-row .btn {
+        width: 100%;
+      }
+      .phone-frame {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-backdrop">
+    <!-- ==================== NAVBAR ==================== -->
+    <header class="navbar" id="navbar">
+      <div class="container nav-inner">
+        <a href="#top" class="brand-link" aria-label="Thanvibiz Expense Tracker Home">
+          <img
+            src="assets/thanvibiz_expense_tracker_logo.png"
+            alt="Thanvibiz Expense Tracker"
+            class="brand-logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+          />
+          <span class="brand-fallback">
+            <span class="brand-fallback-mark">TB</span>
+            <span>Thanvibiz Expense</span>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#voice-demo" data-i18n="navVoice">Voice AI</a>
+          <a href="#features" data-i18n="navFeatures">Features</a>
+          <a href="#reports" data-i18n="navReports">Reports</a>
+          <a href="#pricing" data-i18n="navPricing">Pricing</a>
+          <a href="#faq" data-i18n="navFaq">FAQ</a>
+          <a href="#enquiry" data-i18n="navEnquiry">Enquiry</a>
+        </nav>
+
+        <div class="nav-actions">
+          <div class="lang-toggle" role="group" aria-label="Language switch">
+            <button type="button" class="lang-btn active" id="langEnBtn" onclick="setLang('en')">EN</button>
+            <button type="button" class="lang-btn" id="langTaBtn" onclick="setLang('ta')">தமிழ்</button>
+          </div>
+          <button type="button" class="btn btn-primary nav-cta-desktop" onclick="openTrialModal()" data-i18n="navCta">
+            Start Free Trial
+          </button>
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-drawer" id="mobileDrawer">
+        <a href="#voice-demo" onclick="closeMobileMenu()" data-i18n="navVoice">Voice AI</a>
+        <a href="#features" onclick="closeMobileMenu()" data-i18n="navFeatures">Features</a>
+        <a href="#reports" onclick="closeMobileMenu()" data-i18n="navReports">Reports</a>
+        <a href="#pricing" onclick="closeMobileMenu()" data-i18n="navPricing">Pricing</a>
+        <a href="#faq" onclick="closeMobileMenu()" data-i18n="navFaq">FAQ</a>
+        <a href="#enquiry" onclick="closeMobileMenu()" data-i18n="navEnquiry">Enquiry</a>
+        <button type="button" class="btn btn-primary" onclick="closeMobileMenu(); openTrialModal();" data-i18n="heroPrimaryCta">
+          Start 3-Day Free Trial
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== HERO ==================== -->
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="hero-pill">
+              <span class="hero-pill-dot" data-i18n="heroBadgeNew">3-DAY FREE TRIAL</span>
+              <span data-i18n="heroBadgeText">English &amp; தமிழ் Voice AI • Instant Mobile OTP</span>
+            </div>
+
+            <h1>
+              <span data-i18n="heroTitleA">Speak your spend.</span><br />
+              <span class="gradient-text" data-i18n="heroTitleB">Master every Rupee.</span>
+            </h1>
+
+            <p class="hero-lead" data-i18n="heroLead">
+              The smart personal, employee &amp; business expense tracker built for India. Log expenses and income in seconds by voice in Tamil or English, monitor live cash flow, and sync securely across devices.
+            </p>
+
+            <div class="hero-cta-row">
+              <button type="button" class="btn btn-primary btn-lg" onclick="openTrialModal()">
+                <span data-i18n="heroPrimaryCta">Start 3-Day Free Trial</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+              <a href="#voice-demo" class="btn btn-outline btn-lg">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                <span data-i18n="heroSecondaryCta">Try Live Voice Demo</span>
+              </a>
+            </div>
+
+            <div class="hero-trust">
+              <div class="trust-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-i18n="trustPrice">₹200/month after trial</span>
+              </div>
+              <div class="trust-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-i18n="trustBiometric">Thumb &amp; Face ID Lock</span>
+              </div>
+              <div class="trust-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-i18n="trustPlatform">Android, Web &amp; Windows</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Smartphone App Preview -->
+          <div class="phone-stage">
+            <div class="phone-glow"></div>
+            <div class="phone-frame" aria-label="Interactive Thanvibiz Expense Tracker mobile preview">
+              <div class="phone-notch"></div>
+              <div class="phone-screen">
+                <div class="phone-topbar">
+                  <div class="phone-brand">
+                    <img src="assets/thanvibiz_expense_tracker_logo.png" alt="Thanvibiz" onerror="this.style.display='none'" />
+                  </div>
+                  <div class="phone-date-pill" id="phoneDatePill">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#6C5CE7" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span id="phoneDateText">Mon, 14 Dec</span>
+                  </div>
+                </div>
+
+                <!-- Dynamic Phone Body Rendered via JS -->
+                <div class="phone-body" id="phoneBody"></div>
+
+                <div class="phone-bottom-nav" role="tablist" aria-label="App screen switcher">
+                  <button type="button" class="phone-tab active" data-tab="dashboard" onclick="switchPhoneTab('dashboard')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                    <span data-i18n="phoneTabHome">Dashboard</span>
+                  </button>
+                  <button type="button" class="phone-tab" data-tab="income" onclick="switchPhoneTab('income')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span data-i18n="phoneTabIncome">Income</span>
+                  </button>
+                  <button type="button" class="phone-tab" data-tab="reports" onclick="switchPhoneTab('reports')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    <span data-i18n="phoneTabReports">Reports</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== METRICS BAR ==================== -->
+      <div class="metrics-strip">
+        <div class="container">
+          <div class="metrics-bar reveal">
+            <div class="metric-cell">
+              <div class="metric-value num">2 <span>Langs</span></div>
+              <div class="metric-label" data-i18n="stat1">Full English &amp; Tamil UI + Voice</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-value num">&lt; 3 <span>sec</span></div>
+              <div class="metric-label" data-i18n="stat2">Speak-to-Log Voice NLP Entry</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-value num">₹200<span>/mo</span></div>
+              <div class="metric-label" data-i18n="stat3">Flat Monthly Plan • Razorpay UPI</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-value num">3 <span>Days</span></div>
+              <div class="metric-label" data-i18n="stat4">Full-Access Free Trial via OTP</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== INTERACTIVE VOICE AI PLAYGROUND ==================== -->
+      <section class="voice-section" id="voice-demo">
+        <div class="container">
+          <div class="section-header reveal">
+            <div class="section-eyebrow pink" data-i18n="voiceEyebrow">Live Interactive Voice NLP</div>
+            <h2 data-i18n="voiceHeading">Just speak naturally. Expense logged automatically.</h2>
+            <p data-i18n="voiceDesc">
+              Tap a sample phrase in English or Tamil — or click the microphone and speak. Our smart parser extracts the clean title, Rupee amount, category, and payment mode instantly.
+            </p>
+          </div>
+
+          <div class="voice-playground reveal">
+            <div class="voice-input-panel">
+              <h3 data-i18n="voiceTryTitle">Try the Voice-to-Expense Parser</h3>
+              <p class="sub" data-i18n="voiceTrySub">
+                Type or speak an expense — then save it straight into the live phone preview above!
+              </p>
+
+              <div class="voice-box">
+                <input
+                  type="text"
+                  id="voicePhraseInput"
+                  value="Biryani lunch 350 gpay"
+                  aria-label="Voice expense phrase"
+                  placeholder='Try "Petrol 200 cash" or "சாப்பாடு 150 ரூபாய்"'
+                />
+                <button type="button" class="mic-trigger" id="micBtn" title="Speak with microphone" aria-label="Start voice input" onclick="startWebSpeech()">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                </button>
+              </div>
+
+              <div class="sample-group-label" data-i18n="sampleEnLabel">One-Tap English Samples</div>
+              <div class="sample-chips">
+                <button type="button" class="sample-chip" onclick="useSample('Biryani lunch 350 gpay')">Biryani lunch 350 gpay</button>
+                <button type="button" class="sample-chip" onclick="useSample('Petrol 200 rupees cash')">Petrol 200 rupees cash</button>
+                <button type="button" class="sample-chip" onclick="useSample('Electricity bill 1450 upi')">Electricity bill 1450 upi</button>
+                <button type="button" class="sample-chip" onclick="useSample('Office stationery 620 card')">Office stationery 620 card</button>
+              </div>
+
+              <div class="sample-group-label" data-i18n="sampleTaLabel">One-Tap Tamil Samples (தமிழ்)</div>
+              <div class="sample-chips">
+                <button type="button" class="sample-chip tamil" onclick="useSample('சாப்பாடு 150 ரூபாய் பணம்')">சாப்பாடு 150 ரூபாய் பணம்</button>
+                <button type="button" class="sample-chip tamil" onclick="useSample('பெட்ரோல் 300 ஜிபே')">பெட்ரோல் 300 ஜிபே</button>
+                <button type="button" class="sample-chip tamil" onclick="useSample('மளிகை 850 யுபிஐ')">மளிகை 850 யுபிஐ</button>
+              </div>
+
+              <div class="voice-status-note" id="voiceStatusNote">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6C5CE7" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                <span data-i18n="voiceReadyHint">Live NLP active — edit text or tap the mic button to speak.</span>
+              </div>
+            </div>
+
+            <div class="parsed-card" aria-live="polite">
+              <div class="parsed-header">
+                <span data-i18n="parsedPreviewTitle">AI Extracted Preview</span>
+                <div class="confidence-pill" id="parsedConfidence">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span data-i18n="parsedReady">Ready to Save</span>
+                </div>
+              </div>
+
+              <div class="parsed-grid">
+                <div class="parsed-field">
+                  <label data-i18n="fieldAmount">Amount</label>
+                  <div class="val amount num" id="parsedAmount">₹350</div>
+                </div>
+                <div class="parsed-field">
+                  <label data-i18n="fieldTitle">Clean Title</label>
+                  <div class="val" id="parsedTitle">Biryani Lunch</div>
+                </div>
+                <div class="parsed-field">
+                  <label data-i18n="fieldCategory">Auto Category</label>
+                  <div class="val" id="parsedCategory">
+                    <span class="cat-dot" style="background:#F97316"></span>
+                    <span>Food &amp; Dining</span>
+                  </div>
+                </div>
+                <div class="parsed-field">
+                  <label data-i18n="fieldPayment">Payment Mode</label>
+                  <div class="val" id="parsedPayment">UPI / GPay</div>
+                </div>
+              </div>
+
+              <div class="parsed-actions">
+                <button type="button" class="btn btn-emerald" onclick="saveParsedToPhone()">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span data-i18n="confirmSaveBtn">Confirm &amp; Add to Live Preview</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== FEATURES BENTO GRID ==================== -->
+      <section id="features">
+        <div class="container">
+          <div class="section-header reveal">
+            <div class="section-eyebrow" data-i18n="featEyebrow">Everything Built In</div>
+            <h2 data-i18n="featHeading">Designed for daily speed, built for real business clarity.</h2>
+            <p data-i18n="featDesc">
+              From 1-tap Mobile OTP onboarding and biometric security to custom shop logos and MySQL cloud reporting — every tool works harmoniously out of the box.
+            </p>
+          </div>
+
+          <div class="bento-grid">
+            <!-- Card 1 -->
+            <article class="bento-card span-7 reveal">
+              <div>
+                <div class="feature-icon fi-pink">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                </div>
+                <h3 data-i18n="f1Title">Bilingual Voice-to-Expense &amp; Category AI</h3>
+                <p data-i18n="f1Desc">
+                  Speak in natural English or Tamil — "Petrol 200 cash" or "சாப்பாடு 150 ரூபாய்". Automatically extracts amount, payment method (Cash, UPI/GPay, Card), clean title, and matches or creates categories.
+                </p>
+              </div>
+              <div class="bento-tags">
+                <span class="mini-tag">Tamil + English NLP</span>
+                <span class="mini-tag">Auto Payment Detect</span>
+                <span class="mini-tag">VOICE Tag History</span>
+              </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article class="bento-card span-5 highlight reveal">
+              <div>
+                <div class="feature-icon" style="background:rgba(255,255,255,0.14); color:#4ADE80;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
+                <h3 data-i18n="f2Title">Thumbprint, Face ID &amp; Instant OTP Login</h3>
+                <p data-i18n="f2Desc">
+                  Protect financial records with native device biometrics (fingerprint &amp; face unlock) plus fast 10-digit Mobile OTP login with persistent sessions.
+                </p>
+              </div>
+              <div class="bento-tags">
+                <span class="mini-tag">Biometric Unlock</span>
+                <span class="mini-tag">Mobile OTP</span>
+              </div>
+            </article>
+
+            <!-- Card 3 -->
+            <article class="bento-card span-4 reveal">
+              <div>
+                <div class="feature-icon fi-green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <h3 data-i18n="f3Title">Complete Income &amp; Net Cash-Flow</h3>
+                <p data-i18n="f3Desc">
+                  Track Salary, Business &amp; Sales, Freelance, Rental, Investments, and Bonus alongside expenses to see real net profit &amp; savings instantly.
+                </p>
+              </div>
+              <div class="bento-tags">
+                <span class="mini-tag">7+ Income Sources</span>
+                <span class="mini-tag">Net Cash Flow</span>
+              </div>
+            </article>
+
+            <!-- Card 4 -->
+            <article class="bento-card span-4 reveal">
+              <div>
+                <div class="feature-icon fi-purple">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                </div>
+                <h3 data-i18n="f4Title">Visual Reports &amp; Custom Date Ranges</h3>
+                <p data-i18n="f4Desc">
+                  Filter by This Week, This Month, Last 30 Days, All Time, or any Custom Date Range with interactive donut charts and UPI vs Cash vs Card splits.
+                </p>
+              </div>
+              <div class="bento-tags">
+                <span class="mini-tag">Donut Charts</span>
+                <span class="mini-tag">Custom Dates</span>
+              </div>
+            </article>
+
+            <!-- Card 5 -->
+            <article class="bento-card span-4 reveal">
+              <div>
+                <div class="feature-icon fi-amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                </div>
+                <h3 data-i18n="f5Title">Custom Categories, Budgets &amp; Business Logo</h3>
+                <p data-i18n="f5Desc">
+                  Create custom expense &amp; income categories with icons, colors, and monthly budget limits — plus upload your own business/shop logo across every app screen.
+                </p>
+              </div>
+              <div class="bento-tags">
+                <span class="mini-tag">Budget Limits</span>
+                <span class="mini-tag">Custom Brand Logo</span>
+              </div>
+            </article>
+
+            <!-- Card 6 -->
+            <article class="bento-card span-6 reveal">
+              <div>
+                <div class="feature-icon fi-cyan">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+                </div>
+                <h3 data-i18n="f6Title">Live MySQL Cloud Sync &amp; Admin Portal</h3>
+                <p data-i18n="f6Desc">
+                  Backed by a dedicated REST API and MySQL database so your expenses, incomes, and categories stay safely stored and synced — complete with live server URL configuration and web admin management.
+                </p>
+              </div>
+              <div class="bento-tags">
+                <span class="mini-tag">MySQL Cloud Sync</span>
+                <span class="mini-tag">Full Search &amp; Filters</span>
+              </div>
+            </article>
+
+            <!-- Card 7 -->
+            <article class="bento-card span-6 reveal">
+              <div>
+                <div class="feature-icon fi-indigo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </div>
+                <h3 data-i18n="f7Title">Instant Language Switch (English ↔ தமிழ்)</h3>
+                <p data-i18n="f7Desc">
+                  Switch between English and Tamil anytime from Settings. Every screen, date format, category name, payment mode, and voice command translates cleanly without restarting.
+                </p>
+              </div>
+              <div class="bento-tags">
+                <span class="mini-tag">தமிழ் Native UI</span>
+                <span class="mini-tag">INR ₹ Formatting</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== HOW IT WORKS ==================== -->
+      <section class="steps-section">
+        <div class="container">
+          <div class="section-header reveal">
+            <div class="section-eyebrow green" data-i18n="stepsEyebrow">Up &amp; Running in 60 Seconds</div>
+            <h2 data-i18n="stepsHeading">Three simple steps to effortless financial clarity.</h2>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step-card reveal">
+              <div class="step-num num">01</div>
+              <h3 data-i18n="step1Title">Sign In with Mobile OTP</h3>
+              <p data-i18n="step1Desc">Enter your 10-digit mobile number to activate an instant 3-day full-access free trial — no credit card required to start.</p>
+            </div>
+            <div class="step-card reveal">
+              <div class="step-num num">02</div>
+              <h3 data-i18n="step2Title">Speak or Tap Transactions</h3>
+              <p data-i18n="step2Desc">Record expenses and income via Tamil/English Voice AI or the quick manual form with categories, payment modes, and notes.</p>
+            </div>
+            <div class="step-card reveal">
+              <div class="step-num num">03</div>
+              <h3 data-i18n="step3Title">Review Live Cash-Flow Reports</h3>
+              <p data-i18n="step3Desc">Watch daily, weekly, monthly, and custom date-range analytics update in real time so you always know where every Rupee goes.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== INTERACTIVE REPORTS PREVIEW ==================== -->
+      <section id="reports">
+        <div class="container">
+          <div class="section-header reveal">
+            <div class="section-eyebrow" data-i18n="repEyebrow">Live Analytics Preview</div>
+            <h2 data-i18n="repHeading">Crystal-clear cash flow across every timeframe.</h2>
+            <p data-i18n="repDesc">
+              Switch periods below to explore how Thanvibiz breaks down your income, expenses, top spending categories, and payment methods.
+            </p>
+          </div>
+
+          <div class="reports-shell reveal">
+            <div class="reports-toolbar">
+              <div>
+                <strong style="font-size:17px; display:block;" data-i18n="repCardTitle">Cash-Flow &amp; Spending Analytics</strong>
+                <span style="font-size:13px; color:var(--ink-secondary);" data-i18n="repCardSub">Interactive sample dashboard data (INR ₹)</span>
+              </div>
+              <div class="period-pills" role="tablist" aria-label="Report period selector">
+                <button type="button" class="period-btn" data-period="week" onclick="setReportPeriod('week')" data-i18n="perWeek">This Week</button>
+                <button type="button" class="period-btn active" data-period="month" onclick="setReportPeriod('month')" data-i18n="perMonth">This Month</button>
+                <button type="button" class="period-btn" data-period="days30" onclick="setReportPeriod('days30')" data-i18n="per30">Last 30 Days</button>
+                <button type="button" class="period-btn" data-period="all" onclick="setReportPeriod('all')" data-i18n="perAll">All Time</button>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="k-label" data-i18n="kpiIncome">Total Income</div>
+                <div class="k-val green num" id="kpiIncomeVal">₹84,500</div>
+                <div class="k-sub" id="kpiIncomeSub">Top: Business &amp; Sales</div>
+              </div>
+              <div class="kpi-card">
+                <div class="k-label" data-i18n="kpiExpense">Total Spending</div>
+                <div class="k-val purple num" id="kpiExpenseVal">₹28,450</div>
+                <div class="k-sub" id="kpiExpenseSub">38 transactions</div>
+              </div>
+              <div class="kpi-card">
+                <div class="k-label" data-i18n="kpiNet">Net Cash Flow</div>
+                <div class="k-val green num" id="kpiNetVal">+₹56,050</div>
+                <div class="k-sub" id="kpiNetSub">66% savings rate</div>
+              </div>
+              <div class="kpi-card">
+                <div class="k-label" data-i18n="kpiVoice">Voice Entries</div>
+                <div class="k-val pink num" id="kpiVoiceVal">24 spoken</div>
+                <div class="k-sub" id="kpiVoiceSub">Avg ₹749 / entry</div>
+              </div>
+            </div>
+
+            <div class="reports-split">
+              <div class="report-panel">
+                <h4 data-i18n="repCatTitle">Category Breakdown</h4>
+                <div class="bar-list" id="reportCategoryBars"></div>
+              </div>
+              <div class="report-panel">
+                <h4 data-i18n="repPayTitle">Payment Mode Distribution</h4>
+                <div class="bar-list" id="reportPaymentBars"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PRICING ==================== -->
+      <section class="pricing-section" id="pricing">
+        <div class="container">
+          <div class="section-header reveal">
+            <div class="section-eyebrow green" data-i18n="priceEyebrow">Simple Flat Pricing</div>
+            <h2 data-i18n="priceHeading">Start free for 3 days. Continue for ₹200/month.</h2>
+            <p data-i18n="priceDesc">
+              One straightforward plan with every single feature unlocked — no hidden tiers, no per-feature upsells, instant activation via Razorpay.
+            </p>
+          </div>
+
+          <div class="pricing-grid">
+            <!-- Free Trial -->
+            <div class="plan-card reveal">
+              <div>
+                <div class="plan-badge trial" data-i18n="trialBadge">3-DAY FREE TRIAL</div>
+                <h3 data-i18n="trialTitle">Try Everything Free</h3>
+                <p class="plan-desc" data-i18n="trialDesc">Instant activation with your mobile number OTP. Test Voice AI, reports, and sync risk-free.</p>
+                <div class="plan-price">
+                  <strong class="num">₹0</strong>
+                  <span data-i18n="trialPeriod">/ 3 full days</span>
+                </div>
+                <ul class="plan-list">
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span data-i18n="pt1">Tamil &amp; English Voice-to-Expense AI</span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span data-i18n="pt2">Unlimited expense &amp; income entries</span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span data-i18n="pt3">Dashboard analytics &amp; category charts</span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span data-i18n="pt4">No credit card or UPI required to begin</span>
+                  </li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn-outline btn-lg" style="width:100%;" onclick="openTrialModal()" data-i18n="trialBtn">
+                Start 3-Day Free Trial
+              </button>
+            </div>
+
+            <!-- Monthly Full Plan -->
+            <div class="plan-card featured reveal">
+              <div>
+                <div class="plan-badge pro" data-i18n="proBadge">MONTHLY FULL ACCESS</div>
+                <h3 data-i18n="proTitle">Monthly Subscription</h3>
+                <p class="plan-desc" data-i18n="proDesc">Uninterrupted access for personal, employee &amp; business tracking across all devices.</p>
+                <div class="plan-price">
+                  <strong class="num">₹200</strong>
+                  <span data-i18n="proPeriod">/ month</span>
+                </div>
+                <ul class="plan-list">
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span data-i18n="pm1">Everything in Free Trial + uninterrupted access</span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span data-i18n="pm2">Live MySQL Cloud Backup &amp; Multi-Device Sync</span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span data-i18n="pm3">Upload your own Business / Shop Logo in-app</span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span data-i18n="pm4">Custom categories, budgets &amp; date-range reports</span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span data-i18n="pm5">Thumbprint &amp; Face ID security + Android, Web &amp; Windows</span>
+                  </li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn-emerald btn-lg" style="width:100%;" onclick="openTrialModal('upgrade')" data-i18n="proBtn">
+                Subscribe ₹200 / month via Razorpay
+              </button>
+            </div>
+          </div>
+
+          <div class="razorpay-strip reveal">
+            <div class="razorpay-box">
+              <span class="razorpay-label">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                <span data-i18n="rzpSecured">Secured by Razorpay Payment Gateway</span>
+              </span>
+              <span class="pay-chip">UPI / GPay</span>
+              <span class="pay-chip">PhonePe</span>
+              <span class="pay-chip">Paytm</span>
+              <span class="pay-chip">Cards</span>
+              <span class="pay-chip">NetBanking</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PLATFORMS & FAQ ==================== -->
+      <section id="faq">
+        <div class="container">
+          <div class="section-header reveal">
+            <div class="section-eyebrow" data-i18n="platEyebrow">Available Everywhere</div>
+            <h2 data-i18n="platHeading">One account. Android, Web &amp; Windows.</h2>
+          </div>
+
+          <div class="platforms-row reveal">
+            <div class="platform-card">
+              <h3>
+                <span class="feature-icon fi-green" style="width:38px;height:38px;margin:0;border-radius:12px;">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                </span>
+                <span data-i18n="platAndroidTitle">Android App</span>
+              </h3>
+              <p data-i18n="platAndroidDesc">Native Flutter performance with Fingerprint &amp; Face Unlock, speech recognition, and quick offline-ready logging.</p>
+            </div>
+            <div class="platform-card">
+              <h3>
+                <span class="feature-icon fi-purple" style="width:38px;height:38px;margin:0;border-radius:12px;">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </span>
+                <span data-i18n="platWebTitle">Web App</span>
+              </h3>
+              <p data-i18n="platWebDesc">Open directly in Chrome, Edge, or Safari from any phone or laptop with Razorpay checkout and live MySQL sync.</p>
+            </div>
+            <div class="platform-card">
+              <h3>
+                <span class="feature-icon fi-cyan" style="width:38px;height:38px;margin:0;border-radius:12px;">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                </span>
+                <span data-i18n="platWinTitle">Windows Desktop</span>
+              </h3>
+              <p data-i18n="platWinDesc">Ideal for shop counters and office desks — review monthly reports, income records, and custom budgets on a full screen.</p>
+            </div>
+          </div>
+
+          <div class="section-header reveal" style="margin-bottom:32px;">
+            <div class="section-eyebrow" data-i18n="faqEyebrow">Questions &amp; Answers</div>
+            <h2 data-i18n="faqHeading">Frequently Asked Questions</h2>
+          </div>
+
+          <div class="faq-list reveal">
+            <div class="faq-item open">
+              <button type="button" class="faq-q" aria-expanded="true" onclick="toggleFaq(this)">
+                <span data-i18n="q1">How does the 3-day free trial work?</span>
+                <span class="faq-chevron"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+              </button>
+              <div class="faq-a" data-i18n="a1">
+                Simply sign in with your 10-digit Indian mobile number using OTP. New users automatically receive 3 full days of unrestricted access to Voice AI, expense &amp; income tracking, categories, and reports — with zero upfront payment.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
+                <span data-i18n="q2">Does voice expense entry work in Tamil as well as English?</span>
+                <span class="faq-chevron"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+              </button>
+              <div class="faq-a" data-i18n="a2">
+                Yes! You can switch the entire app between English and Tamil anytime. Speak naturally like "Petrol 200 rupees cash" or "சாப்பாடு 150 ரூபாய்", and the built-in NLP engine automatically fills the amount, category, title, and payment method.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
+                <span data-i18n="q3">Can I use it for my shop, business, or employee expenses?</span>
+                <span class="faq-chevron"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+              </button>
+              <div class="faq-a" data-i18n="a3">
+                Absolutely. Thanvibiz Expense Tracker supports both personal and business workflows — track daily sales &amp; business income, employee or operational expenses, set category budgets, and even upload your own shop or company logo inside the app.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
+                <span data-i18n="q4">How do I pay for the ₹200/month subscription?</span>
+                <span class="faq-chevron"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="6 9 12 15 18 9"/></svg></span>
+              </button>
+              <div class="faq-a" data-i18n="a4">
+                Payments are processed securely through Razorpay Checkout right inside the app using UPI (GPay, PhonePe, Paytm), Debit/Credit Cards, or NetBanking. Your validity extends by 1 full month immediately upon payment verification.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ENQUIRY FORM ==================== -->
+      <section class="enquiry-section" id="enquiry">
+        <div class="container">
+          <div class="section-header reveal">
+            <div class="section-eyebrow" data-i18n="enqEyebrow">Get In Touch</div>
+            <h2 data-i18n="enqHeading">Have a question? Send us an enquiry.</h2>
+            <p data-i18n="enqDesc">
+              Need a live demo for your shop or company, help with onboarding, or custom setup? Fill out the form below — your message is emailed directly to our team.
+            </p>
+          </div>
+
+          <div class="enquiry-shell reveal">
+            <!-- Left Info Card -->
+            <div class="enquiry-info">
+              <div class="enquiry-info-top">
+                <div class="enquiry-info-badge">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                  <span data-i18n="enqInfoBadge">Direct Support Desk</span>
+                </div>
+                <h3 data-i18n="enqInfoTitle">Talk to Thanvi Technologies</h3>
+                <p class="info-sub" data-i18n="enqInfoSub">
+                  Whether you're tracking personal spend or rolling out Thanvibiz Expense Tracker across your business and employees, we're happy to help.
+                </p>
+              </div>
+
+              <div class="enquiry-info-list">
+                <div class="enquiry-info-item">
+                  <div class="enquiry-info-icon">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                  </div>
+                  <div>
+                    <small data-i18n="enqEmailCardLabel">Enquiry Email</small>
+                    <a href="mailto:hr@thanvitechnologies.com">hr@thanvitechnologies.com</a>
+                  </div>
+                </div>
+
+                <div class="enquiry-info-item">
+                  <div class="enquiry-info-icon">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  </div>
+                  <div>
+                    <small data-i18n="enqResponseLabel">Response Time</small>
+                    <strong data-i18n="enqResponseVal">Typically replies within 24 hours</strong>
+                  </div>
+                </div>
+
+                <div class="enquiry-info-item">
+                  <div class="enquiry-info-icon">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  </div>
+                  <div>
+                    <small data-i18n="enqSetupLabel">Business &amp; Custom Setup</small>
+                    <strong data-i18n="enqSetupVal">Shop logo branding, multi-user &amp; cloud support</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="enquiry-info-footer">
+                <span class="enquiry-trust-chip">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span data-i18n="enqTrust1">Tamil &amp; English Support</span>
+                </span>
+                <span class="enquiry-trust-chip">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span data-i18n="enqTrust2">100% Private • No Spam</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Right Form Panel -->
+            <div class="enquiry-form-panel">
+              <div class="enquiry-form-head">
+                <h3 data-i18n="enqFormTitle">Send Your Enquiry</h3>
+                <p data-i18n="enqFormSub">All fields marked with * are required.</p>
+              </div>
+
+              <form
+                id="enquiryForm"
+                action="./send_enquiry.php"
+                method="POST"
+                novalidate
+              >
+                <input type="text" name="_honey" id="enqHoney" class="enq-honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+                <div class="enquiry-form-grid">
+                  <div class="enq-field">
+                    <label for="enqName">
+                      <span data-i18n="enqLabelName">Full Name</span>
+                      <span class="enq-req">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="enqName"
+                      name="name"
+                      class="enq-input"
+                      required
+                      autocomplete="name"
+                      placeholder="e.g. Rajesh Kumar"
+                      data-i18n-placeholder="enqPhName"
+                    />
+                  </div>
+
+                  <div class="enq-field">
+                    <label for="enqPhone">
+                      <span data-i18n="enqLabelPhone">Mobile Number</span>
+                      <span class="enq-req">*</span>
+                    </label>
+                    <input
+                      type="tel"
+                      id="enqPhone"
+                      name="phone"
+                      class="enq-input"
+                      required
+                      autocomplete="tel"
+                      placeholder="+91 98765 43210"
+                      data-i18n-placeholder="enqPhPhone"
+                    />
+                  </div>
+
+                  <div class="enq-field">
+                    <label for="enqEmail">
+                      <span data-i18n="enqLabelEmail">Email Address</span>
+                      <span class="enq-req">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      id="enqEmail"
+                      name="email"
+                      class="enq-input"
+                      required
+                      autocomplete="email"
+                      placeholder="you@example.com"
+                      data-i18n-placeholder="enqPhEmail"
+                    />
+                  </div>
+
+                  <div class="enq-field">
+                    <label for="enqTopic" data-i18n="enqLabelTopic">Enquiry Type</label>
+                    <select id="enqTopic" name="enquiry_type" class="enq-select">
+                      <option value="General Enquiry" data-i18n="enqOptGeneral">General Enquiry</option>
+                      <option value="Business / Shop Demo" data-i18n="enqOptDemo">Business / Shop Demo</option>
+                      <option value="Monthly Subscription (₹200/mo)" data-i18n="enqOptPlan">Monthly Subscription (₹200/mo)</option>
+                      <option value="Custom Setup & Branding" data-i18n="enqOptCustom">Custom Setup &amp; Branding</option>
+                      <option value="Technical Support" data-i18n="enqOptSupport">Technical Support</option>
+                    </select>
+                  </div>
+
+                  <div class="enq-field full">
+                    <label for="enqCompany" data-i18n="enqLabelCompany">Company / Shop Name (Optional)</label>
+                    <input
+                      type="text"
+                      id="enqCompany"
+                      name="company"
+                      class="enq-input"
+                      autocomplete="organization"
+                      placeholder="e.g. Sri Murugan Traders"
+                      data-i18n-placeholder="enqPhCompany"
+                    />
+                  </div>
+
+                  <div class="enq-field full">
+                    <label for="enqMessage">
+                      <span data-i18n="enqLabelMessage">Message / Requirement</span>
+                      <span class="enq-req">*</span>
+                    </label>
+                    <textarea
+                      id="enqMessage"
+                      name="message"
+                      class="enq-textarea"
+                      rows="4"
+                      required
+                      placeholder="Tell us about your requirement, number of users, or any question..."
+                      data-i18n-placeholder="enqPhMessage"
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="enq-status" id="enquiryStatus" role="status" aria-live="polite"></div>
+
+                <div class="enq-actions">
+                  <button type="submit" class="btn btn-primary btn-lg enq-submit-btn" id="enqSubmitBtn">
+                    <span class="enq-spinner" aria-hidden="true"></span>
+                    <svg class="enq-send-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    <span id="enqSubmitText" data-i18n="enqSubmitBtn">Send Enquiry</span>
+                  </button>
+                  <p class="enq-note">
+                    <span data-i18n="enqDirectNote">Direct mail to</span>
+                    <a href="mailto:hr@thanvitechnologies.com">hr@thanvitechnologies.com</a>
+                  </p>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== FINAL CTA ==================== -->
+      <section class="cta-section">
+        <div class="container">
+          <div class="cta-banner reveal">
+            <div class="cta-content">
+              <h2 data-i18n="ctaHeading">Ready to take control of every Rupee?</h2>
+              <p data-i18n="ctaDesc">
+                Join smart business owners, employees, and families tracking daily expenses and income with Tamil &amp; English Voice AI.
+              </p>
+              <div class="cta-buttons">
+                <button type="button" class="btn btn-white btn-lg" onclick="openTrialModal()" data-i18n="ctaPrimary">
+                  Start 3-Day Free Trial
+                </button>
+                <a href="#voice-demo" class="btn btn-glass btn-lg" data-i18n="ctaSecondary">
+                  Try Live Voice Demo
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer>
+      <div class="container">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <a href="#top" class="brand-link">
+              <img src="assets/thanvibiz_expense_tracker_logo.png" alt="Thanvibiz Expense Tracker" class="brand-logo-img" style="height:40px;" onerror="this.style.display='none'" />
+            </a>
+            <p data-i18n="footerAbout">
+              Track employee, business &amp; personal spend with bilingual English &amp; Tamil Voice AI, biometric security, live cash-flow analytics, and MySQL cloud sync.
+            </p>
+            <a href="mailto:hr@thanvitechnologies.com" class="footer-email-link">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <span>hr@thanvitechnologies.com</span>
+            </a>
+          </div>
+
+          <div class="footer-col">
+            <h4 data-i18n="footerProduct">Product</h4>
+            <ul>
+              <li><a href="#voice-demo" data-i18n="navVoice">Voice AI</a></li>
+              <li><a href="#features" data-i18n="navFeatures">Features</a></li>
+              <li><a href="#reports" data-i18n="navReports">Reports</a></li>
+              <li><a href="#pricing" data-i18n="navPricing">Pricing</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4 data-i18n="footerAccess">Get Started</h4>
+            <ul>
+              <li><a href="#pricing" onclick="openTrialModal(); return false;" data-i18n="trialLink">3-Day Free Trial</a></li>
+              <li><a href="#pricing" data-i18n="monthlyPlanLink">Monthly Plan (₹200/mo)</a></li>
+              <li><a href="#faq" data-i18n="navFaq">FAQ &amp; Help</a></li>
+              <li><a href="#enquiry" data-i18n="navEnquiry">Enquiry</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4 data-i18n="footerLegal">Legal</h4>
+            <ul>
+              <li><a href="privacy-policy.html" data-i18n="privacyLink">Privacy Policy</a></li>
+              <li><a href="terms-and-conditions.html" data-i18n="termsLink">Terms &amp; Conditions</a></li>
+              <li><a href="privacy-policy.html#delete-account" data-i18n="deleteDataLink">Account &amp; Data Deletion</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 Thanvibiz Expense Tracker. <span data-i18n="rights">All rights reserved.</span></span>
+          <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+            <a href="privacy-policy.html" style="font-weight:600; color:var(--ink-secondary);" data-i18n="privacyLink">Privacy Policy</a>
+            <a href="terms-and-conditions.html" style="font-weight:600; color:var(--ink-secondary);" data-i18n="termsLink">Terms &amp; Conditions</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== GET THE APP / PLAY STORE MODAL ==================== -->
+  <div class="modal-backdrop" id="trialModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target === this) closeTrialModal()">
+    <div class="modal-card">
+      <button type="button" class="modal-close" aria-label="Close modal" onclick="closeTrialModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+
+      <h3 id="modalTitle" data-i18n="modalTrialTitle">Get Thanvibiz Expense Tracker</h3>
+      <p class="m-sub" id="modalSub" data-i18n="modalTrialSub">
+        Install the Android app from Google Play to start your 3-day full-access free trial with live cloud database sync.
+      </p>
+
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;">
+        <div style="display:flex; gap:12px; align-items:flex-start; background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:12px 14px;">
+          <span style="width:26px; height:26px; border-radius:8px; background:var(--primary); color:#fff; font-size:12px; font-weight:800; display:grid; place-items:center; flex-shrink:0;">1</span>
+          <div style="font-size:13.5px; color:var(--ink); font-weight:600;" data-i18n="modalStep1">Install Thanvibiz Expense Tracker on Android via Google Play.</div>
+        </div>
+        <div style="display:flex; gap:12px; align-items:flex-start; background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:12px 14px;">
+          <span style="width:26px; height:26px; border-radius:8px; background:var(--primary); color:#fff; font-size:12px; font-weight:800; display:grid; place-items:center; flex-shrink:0;">2</span>
+          <div style="font-size:13.5px; color:var(--ink); font-weight:600;" data-i18n="modalStep2">Sign in with your 10-digit mobile number OTP for a 3-day free trial.</div>
+        </div>
+        <div style="display:flex; gap:12px; align-items:flex-start; background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:12px 14px;">
+          <span style="width:26px; height:26px; border-radius:8px; background:var(--accent); color:#fff; font-size:12px; font-weight:800; display:grid; place-items:center; flex-shrink:0;">3</span>
+          <div style="font-size:13.5px; color:var(--ink); font-weight:600;" data-i18n="modalStep3">Start logging real expenses &amp; income by voice in English or Tamil.</div>
+        </div>
+      </div>
+
+      <a href="https://play.google.com/store/apps/details?id=com.expenseapp.expenseapp" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg" style="width:100%;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>
+        <span data-i18n="modalPlayBtn">Download on Google Play</span>
+      </a>
+
+      <p style="margin-top:16px; font-size:12px; color:var(--ink-muted); text-align:center; line-height:1.5;">
+        <span data-i18n="modalLegalNote">By using the app, you agree to our</span>
+        <a href="terms-and-conditions.html" style="color:var(--primary); font-weight:700;" data-i18n="termsLink">Terms &amp; Conditions</a>
+        &amp;
+        <a href="privacy-policy.html" style="color:var(--primary); font-weight:700;" data-i18n="privacyLink">Privacy Policy</a>.
+      </p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toastText">Saved!</span>
+  </div>
+
+  <script>
+    // ==================== STATE & DATA ====================
+    let currentLang = 'en';
+    let currentPhoneTab = 'dashboard';
+    let currentReportPeriod = 'month';
+
+    const categoryMeta = {
+      Food:       { en: 'Food & Dining',   ta: 'உணவு',       color: '#F97316', bg: '#FFEDD5', icon: '🍛' },
+      Transport:  { en: 'Transport & Fuel',ta: 'போக்குவரத்து', color: '#3B82F6', bg: '#DBEAFE', icon: '⛽' },
+      Bills:      { en: 'Utilities & Bills',ta: 'கட்டணங்கள்',  color: '#EF4444', bg: '#FEE2E2', icon: '⚡' },
+      Groceries:  { en: 'Groceries',       ta: 'மளிகை',      color: '#16A34A', bg: '#DCFCE7', icon: '🛒' },
+      Office:     { en: 'Office & Shop',   ta: 'அலுவலகம்',    color: '#6C5CE7', bg: '#EFEAFF', icon: '💼' },
+      Shopping:   { en: 'Shopping',        ta: 'ஷாப்பிங்',    color: '#EC4899', bg: '#FCE7F3', icon: '🛍️' },
+    };
+
+    const phoneTransactions = [
+      { id: 1, title: 'Biryani Lunch', titleTa: 'பிரியாணி உணவு', amount: 350, category: 'Food', payment: 'UPI / GPay', voice: true, day: 'Today' },
+      { id: 2, title: 'Petrol Refill', titleTa: 'பெட்ரோல்', amount: 450, category: 'Transport', payment: 'Cash', voice: true, day: 'Today' },
+      { id: 3, title: 'Supermarket Groceries', titleTa: 'மளிகை பொருட்கள்', amount: 1820, category: 'Groceries', payment: 'UPI / GPay', voice: false, day: 'Yesterday' },
+      { id: 4, title: 'EB Electricity Bill', titleTa: 'மின்சார கட்டணம்', amount: 2450, category: 'Bills', payment: 'Card', voice: false, day: '11 Dec' },
+      { id: 5, title: 'Shop Supplies', titleTa: 'கடை பொருட்கள்', amount: 3280, category: 'Office', payment: 'UPI / GPay', voice: true, day: '09 Dec' },
+    ];
+
+    const phoneIncomes = [
+      { title: 'Business & Shop Sales', titleTa: 'வணிகம் & விற்பனை', amount: 48500, mode: 'UPI / Bank', color: '#6C5CE7', bg: '#EFEAFF', icon: '🏪' },
+      { title: 'Monthly Salary', titleTa: 'மாத சம்பளம்', amount: 28000, mode: 'Bank Transfer', color: '#16A34A', bg: '#DCFCE7', icon: '💵' },
+      { title: 'Freelance Project', titleTa: 'ப்ராஜெக்ட் வருமானம்', amount: 8000, mode: 'UPI / GPay', color: '#0284C7', bg: '#E0F2FE', icon: '💻' },
+    ];
+
+    const reportDatasets = {
+      week: {
+        income: 18500, expense: 4820, count: 11, voice: 8, topIncEn: 'Top: Business & Sales', topIncTa: 'முதல்: வணிகம் & விற்பனை',
+        categories: [
+          { key: 'Food', amount: 1450 },
+          { key: 'Transport', amount: 1120 },
+          { key: 'Groceries', amount: 1350 },
+          { key: 'Office', amount: 900 },
+        ],
+        payments: [
+          { en: 'UPI / GPay', ta: 'யுபிஐ / ஜிபே', pct: 62, amount: 2988, color: '#6C5CE7' },
+          { en: 'Cash', ta: 'பணம்', pct: 24, amount: 1157, color: '#16A34A' },
+          { en: 'Card', ta: 'கார்டு', pct: 14, amount: 675, color: '#06B6D4' },
+        ]
+      },
+      month: {
+        income: 84500, expense: 28450, count: 38, voice: 24, topIncEn: 'Top: Business & Sales', topIncTa: 'முதல்: வணிகம் & விற்பனை',
+        categories: [
+          { key: 'Office', amount: 9400 },
+          { key: 'Groceries', amount: 6850 },
+          { key: 'Food', amount: 5200 },
+          { key: 'Bills', amount: 4100 },
+          { key: 'Transport', amount: 2900 },
+        ],
+        payments: [
+          { en: 'UPI / GPay', ta: 'யுபிஐ / ஜிபே', pct: 58, amount: 16501, color: '#6C5CE7' },
+          { en: 'Cash', ta: 'பணம்', pct: 25, amount: 7112, color: '#16A34A' },
+          { en: 'Card', ta: 'கார்டு', pct: 17, amount: 4837, color: '#06B6D4' },
+        ]
+      },
+      days30: {
+        income: 91200, expense: 32600, count: 44, voice: 29, topIncEn: 'Top: Monthly Salary', topIncTa: 'முதல்: மாத சம்பளம்',
+        categories: [
+          { key: 'Office', amount: 10800 },
+          { key: 'Groceries', amount: 7900 },
+          { key: 'Food', amount: 5900 },
+          { key: 'Bills', amount: 4600 },
+          { key: 'Transport', amount: 3400 },
+        ],
+        payments: [
+          { en: 'UPI / GPay', ta: 'யுபிஐ / ஜிபே', pct: 60, amount: 19560, color: '#6C5CE7' },
+          { en: 'Cash', ta: 'பணம்', pct: 22, amount: 7172, color: '#16A34A' },
+          { en: 'Card', ta: 'கார்டு', pct: 18, amount: 5868, color: '#06B6D4' },
+        ]
+      },
+      all: {
+        income: 486000, expense: 168400, count: 214, voice: 142, topIncEn: 'Top: Business & Sales', topIncTa: 'முதல்: வணிகம் & விற்பனை',
+        categories: [
+          { key: 'Office', amount: 54200 },
+          { key: 'Groceries', amount: 41800 },
+          { key: 'Bills', amount: 29600 },
+          { key: 'Food', amount: 24900 },
+          { key: 'Transport', amount: 17900 },
+        ],
+        payments: [
+          { en: 'UPI / GPay', ta: 'யுபிஐ / ஜிபே', pct: 56, amount: 94304, color: '#6C5CE7' },
+          { en: 'Cash', ta: 'பணம்', pct: 27, amount: 45468, color: '#16A34A' },
+          { en: 'Card', ta: 'கார்டு', pct: 17, amount: 28628, color: '#06B6D4' },
+        ]
+      }
+    };
+
+    // ==================== BILINGUAL DICTIONARY ====================
+    const i18n = {
+      en: {
+        navVoice: 'Voice AI', navFeatures: 'Features', navReports: 'Reports', navPricing: 'Pricing', navFaq: 'FAQ', navEnquiry: 'Enquiry', navCta: 'Start Free Trial',
+        heroBadgeNew: '3-DAY FREE TRIAL', heroBadgeText: 'English & தமிழ் Voice AI • Instant Mobile OTP',
+        heroTitleA: 'Speak your spend.', heroTitleB: 'Master every Rupee.',
+        heroLead: 'The smart personal, employee & business expense tracker built for India. Log expenses and income in seconds by voice in Tamil or English, monitor live cash flow, and sync securely across devices.',
+        heroPrimaryCta: 'Start 3-Day Free Trial', heroSecondaryCta: 'Try Live Voice Demo',
+        trustPrice: '₹200/month after trial', trustBiometric: 'Thumb & Face ID Lock', trustPlatform: 'Android, Web & Windows',
+        phoneTabHome: 'Dashboard', phoneTabIncome: 'Income', phoneTabReports: 'Reports',
+        stat1: 'Full English & Tamil UI + Voice', stat2: 'Speak-to-Log Voice NLP Entry', stat3: 'Flat Monthly Plan • Razorpay UPI', stat4: 'Full-Access Free Trial via OTP',
+        voiceEyebrow: 'Live Interactive Voice NLP', voiceHeading: 'Just speak naturally. Expense logged automatically.',
+        voiceDesc: 'Tap a sample phrase in English or Tamil — or click the microphone and speak. Our smart parser extracts the clean title, Rupee amount, category, and payment mode instantly.',
+        voiceTryTitle: 'Try the Voice-to-Expense Parser', voiceTrySub: 'Type or speak an expense — then save it straight into the live phone preview above!',
+        sampleEnLabel: 'One-Tap English Samples', sampleTaLabel: 'One-Tap Tamil Samples (தமிழ்)',
+        voiceReadyHint: 'Live NLP active — edit text or tap the mic button to speak.',
+        parsedPreviewTitle: 'AI Extracted Preview', parsedReady: 'Ready to Save',
+        fieldAmount: 'Amount', fieldTitle: 'Clean Title', fieldCategory: 'Auto Category', fieldPayment: 'Payment Mode',
+        confirmSaveBtn: 'Confirm & Add to Live Preview',
+        featEyebrow: 'Everything Built In', featHeading: 'Designed for daily speed, built for real business clarity.',
+        featDesc: 'From 1-tap Mobile OTP onboarding and biometric security to custom shop logos and MySQL cloud reporting — every tool works harmoniously out of the box.',
+        f1Title: 'Bilingual Voice-to-Expense & Category AI', f1Desc: 'Speak in natural English or Tamil — "Petrol 200 cash" or "சாப்பாடு 150 ரூபாய்". Automatically extracts amount, payment method (Cash, UPI/GPay, Card), clean title, and matches or creates categories.',
+        f2Title: 'Thumbprint, Face ID & Instant OTP Login', f2Desc: 'Protect financial records with native device biometrics (fingerprint & face unlock) plus fast 10-digit Mobile OTP login with persistent sessions.',
+        f3Title: 'Complete Income & Net Cash-Flow', f3Desc: 'Track Salary, Business & Sales, Freelance, Rental, Investments, and Bonus alongside expenses to see real net profit & savings instantly.',
+        f4Title: 'Visual Reports & Custom Date Ranges', f4Desc: 'Filter by This Week, This Month, Last 30 Days, All Time, or any Custom Date Range with interactive donut charts and UPI vs Cash vs Card splits.',
+        f5Title: 'Custom Categories, Budgets & Business Logo', f5Desc: 'Create custom expense & income categories with icons, colors, and monthly budget limits — plus upload your own business/shop logo across every app screen.',
+        f6Title: 'Live MySQL Cloud Sync & Admin Portal', f6Desc: 'Backed by a dedicated REST API and MySQL database so your expenses, incomes, and categories stay safely stored and synced — complete with live server URL configuration and web admin management.',
+        f7Title: 'Instant Language Switch (English ↔ தமிழ்)', f7Desc: 'Switch between English and Tamil anytime from Settings. Every screen, date format, category name, payment mode, and voice command translates cleanly without restarting.',
+        stepsEyebrow: 'Up & Running in 60 Seconds', stepsHeading: 'Three simple steps to effortless financial clarity.',
+        step1Title: 'Sign In with Mobile OTP', step1Desc: 'Enter your 10-digit mobile number to activate an instant 3-day full-access free trial — no credit card required to start.',
+        step2Title: 'Speak or Tap Transactions', step2Desc: 'Record expenses and income via Tamil/English Voice AI or the quick manual form with categories, payment modes, and notes.',
+        step3Title: 'Review Live Cash-Flow Reports', step3Desc: 'Watch daily, weekly, monthly, and custom date-range analytics update in real time so you always know where every Rupee goes.',
+        repEyebrow: 'Live Analytics Preview', repHeading: 'Crystal-clear cash flow across every timeframe.',
+        repDesc: 'Switch periods below to explore how Thanvibiz breaks down your income, expenses, top spending categories, and payment methods.',
+        repCardTitle: 'Cash-Flow & Spending Analytics', repCardSub: 'Interactive sample dashboard data (INR ₹)',
+        perWeek: 'This Week', perMonth: 'This Month', per30: 'Last 30 Days', perAll: 'All Time',
+        kpiIncome: 'Total Income', kpiExpense: 'Total Spending', kpiNet: 'Net Cash Flow', kpiVoice: 'Voice Entries',
+        repCatTitle: 'Category Breakdown', repPayTitle: 'Payment Mode Distribution',
+        priceEyebrow: 'Simple Flat Pricing', priceHeading: 'Start free for 3 days. Continue for ₹200/month.',
+        priceDesc: 'One straightforward plan with every single feature unlocked — no hidden tiers, no per-feature upsells, instant activation via Razorpay.',
+        trialBadge: '3-DAY FREE TRIAL', trialTitle: 'Try Everything Free', trialDesc: 'Instant activation with your mobile number OTP. Test Voice AI, reports, and sync risk-free.', trialPeriod: '/ 3 full days',
+        pt1: 'Tamil & English Voice-to-Expense AI', pt2: 'Unlimited expense & income entries', pt3: 'Dashboard analytics & category charts', pt4: 'No credit card or UPI required to begin', trialBtn: 'Start 3-Day Free Trial',
+        proBadge: 'MONTHLY FULL ACCESS', proTitle: 'Monthly Subscription', proDesc: 'Uninterrupted access for personal, employee & business tracking across all devices.', proPeriod: '/ month',
+        pm1: 'Everything in Free Trial + uninterrupted access', pm2: 'Live MySQL Cloud Backup & Multi-Device Sync', pm3: 'Upload your own Business / Shop Logo in-app', pm4: 'Custom categories, budgets & date-range reports', pm5: 'Thumbprint & Face ID security + Android, Web & Windows',
+        proBtn: 'Subscribe ₹200 / month via Razorpay', rzpSecured: 'Secured by Razorpay Payment Gateway',
+        platEyebrow: 'Available Everywhere', platHeading: 'One account. Android, Web & Windows.',
+        platAndroidTitle: 'Android App', platAndroidDesc: 'Native Flutter performance with Fingerprint & Face Unlock, speech recognition, and quick offline-ready logging.',
+        platWebTitle: 'Web App', platWebDesc: 'Open directly in Chrome, Edge, or Safari from any phone or laptop with Razorpay checkout and live MySQL sync.',
+        platWinTitle: 'Windows Desktop', platWinDesc: 'Ideal for shop counters and office desks — review monthly reports, income records, and custom budgets on a full screen.',
+        faqEyebrow: 'Questions & Answers', faqHeading: 'Frequently Asked Questions',
+        q1: 'How does the 3-day free trial work?', a1: 'Simply sign in with your 10-digit Indian mobile number using OTP. New users automatically receive 3 full days of unrestricted access to Voice AI, expense & income tracking, categories, and reports — with zero upfront payment.',
+        q2: 'Does voice expense entry work in Tamil as well as English?', a2: 'Yes! You can switch the entire app between English and Tamil anytime. Speak naturally like "Petrol 200 rupees cash" or "சாப்பாடு 150 ரூபாய்", and the built-in NLP engine automatically fills the amount, category, title, and payment method.',
+        q3: 'Can I use it for my shop, business, or employee expenses?', a3: 'Absolutely. Thanvibiz Expense Tracker supports both personal and business workflows — track daily sales & business income, employee or operational expenses, set category budgets, and even upload your own shop or company logo inside the app.',
+        q4: 'How do I pay for the ₹200/month subscription?', a4: 'Payments are processed securely through Razorpay Checkout right inside the app using UPI (GPay, PhonePe, Paytm), Debit/Credit Cards, or NetBanking. Your validity extends by 1 full month immediately upon payment verification.',
+        ctaHeading: 'Ready to take control of every Rupee?', ctaDesc: 'Join smart business owners, employees, and families tracking daily expenses and income with Tamil & English Voice AI.',
+        ctaPrimary: 'Start 3-Day Free Trial', ctaSecondary: 'Try Live Voice Demo',
+        footerAbout: 'Track employee, business & personal spend with bilingual English & Tamil Voice AI, biometric security, live cash-flow analytics, and MySQL cloud sync.',
+        footerProduct: 'Product', footerAccess: 'Get Started', footerLegal: 'Legal', privacyLink: 'Privacy Policy', termsLink: 'Terms & Conditions', deleteDataLink: 'Account & Data Deletion', monthlyPlanLink: 'Monthly Plan (₹200/mo)', trialLink: '3-Day Free Trial', rights: 'All rights reserved.',
+        modalTrialTitle: 'Get Thanvibiz Expense Tracker', modalTrialSub: 'Install the Android app from Google Play to start your 3-day full-access free trial with live cloud database sync.',
+        modalStep1: 'Install Thanvibiz Expense Tracker on Android via Google Play.', modalStep2: 'Sign in with your 10-digit mobile number OTP for a 3-day free trial.', modalStep3: 'Start logging real expenses & income by voice in English or Tamil.', modalPlayBtn: 'Download on Google Play', modalLegalNote: 'By using the app, you agree to our',
+        enqEyebrow: 'Get In Touch', enqHeading: 'Have a question? Send us an enquiry.', enqDesc: 'Need a live demo for your shop or company, help with onboarding, or custom setup? Fill out the form below — your message is emailed directly to our team.',
+        enqInfoBadge: 'Direct Support Desk', enqInfoTitle: 'Talk to Thanvi Technologies', enqInfoSub: 'Whether you\'re tracking personal spend or rolling out Thanvibiz Expense Tracker across your business and employees, we\'re happy to help.',
+        enqEmailCardLabel: 'Enquiry Email', enqResponseLabel: 'Response Time', enqResponseVal: 'Typically replies within 24 hours',
+        enqSetupLabel: 'Business & Custom Setup', enqSetupVal: 'Shop logo branding, multi-user & cloud support',
+        enqTrust1: 'Tamil & English Support', enqTrust2: '100% Private • No Spam',
+        enqFormTitle: 'Send Your Enquiry', enqFormSub: 'All fields marked with * are required.',
+        enqLabelName: 'Full Name', enqPhName: 'e.g. Rajesh Kumar',
+        enqLabelPhone: 'Mobile Number', enqPhPhone: '+91 98765 43210',
+        enqLabelEmail: 'Email Address', enqPhEmail: 'you@example.com',
+        enqLabelTopic: 'Enquiry Type', enqOptGeneral: 'General Enquiry', enqOptDemo: 'Business / Shop Demo', enqOptPlan: 'Monthly Subscription (₹200/mo)', enqOptCustom: 'Custom Setup & Branding', enqOptSupport: 'Technical Support',
+        enqLabelCompany: 'Company / Shop Name (Optional)', enqPhCompany: 'e.g. Sri Murugan Traders',
+        enqLabelMessage: 'Message / Requirement', enqPhMessage: 'Tell us about your requirement, number of users, or any question...',
+        enqSubmitBtn: 'Send Enquiry', enqSendingBtn: 'Sending Enquiry...', enqDirectNote: 'Direct mail to'
+      },
+      ta: {
+        navVoice: 'குரல் AI', navFeatures: 'அம்சங்கள்', navReports: 'அறிக்கைகள்', navPricing: 'திட்டங்கள்', navFaq: 'கேள்விகள்', navEnquiry: 'விசாரணை', navCta: 'இலவச சோதனை',
+        heroBadgeNew: '3 நாட்கள் இலவசம்', heroBadgeText: 'தமிழ் & English குரல் பதிவு • உடனடி Mobile OTP',
+        heroTitleA: 'பேசி செலவை பதிவிடுங்கள்.', heroTitleB: 'ஒவ்வொரு ரூபாயையும் கட்டுப்படுத்துங்கள்.',
+        heroLead: 'தனிநபர், பணியாளர் மற்றும் வணிக செலவு-வருமானங்களை நிர்வகிக்க உதவும் ஸ்மார்ட் செயலி. தமிழ் அல்லது ஆங்கிலத்தில் பேசியே செலவுகளை பதிவிட்டு, நேரலை அறிக்கைகளை உடனே காணுங்கள்.',
+        heroPrimaryCta: '3 நாட்கள் இலவச சோதனை தொடங்குக', heroSecondaryCta: 'குரல் பதிவை முயற்சிக்க',
+        trustPrice: 'பின்னர் ₹200/மாதம்', trustBiometric: 'கைரேகை & முக அடையாள பூட்டு', trustPlatform: 'Android, Web & Windows',
+        phoneTabHome: 'முகப்பு', phoneTabIncome: 'வருமானம்', phoneTabReports: 'அறிக்கை',
+        stat1: 'முழு தமிழ் & ஆங்கிலம் UI + குரல்', stat2: '3 நொடிகளில் குரல் வழி செலவு பதிவு', stat3: '₹200/மாதம் • Razorpay UPI', stat4: 'OTP மூலம் 3 நாட்கள் இலவச சோதனை',
+        voiceEyebrow: 'நேரலை குரல் வழி AI சோதனை', voiceHeading: 'இயல்பாக பேசுங்கள். செலவு தானாக பதிவாகும்.',
+        voiceDesc: 'தமிழ் அல்லது ஆங்கில மாதிரி வாக்கியத்தைத் தட்டுங்கள் அல்லது மைக் மூலம் பேசுங்கள். தொகை, வகை மற்றும் செலுத்தும் முறை தானாகப் பிரித்தெடுக்கப்படும்.',
+        voiceTryTitle: 'குரல் வழி செலவு பதிவை முயற்சிக்கவும்', voiceTrySub: 'ஒரு செலவை தட்டச்சு செய்யவும் அல்லது பேசவும் — பின்னர் மேலே உள்ள மொபைல் முன்னோட்டத்தில் சேமிக்கவும்!',
+        sampleEnLabel: 'ஆங்கில மாதிரிகள் (English)', sampleTaLabel: 'தமிழ் மாதிரிகள் (ஒரு தட்டல்)',
+        voiceReadyHint: 'நேரலை NLP தயார் — உரையை மாற்றவும் அல்லது மைக் பொத்தானை அழுத்தவும்.',
+        parsedPreviewTitle: 'AI பிரித்தெடுத்த விவரம்', parsedReady: 'சேமிக்க தயார்',
+        fieldAmount: 'தொகை', fieldTitle: 'செலவு தலைப்பு', fieldCategory: 'தானியங்கி வகை', fieldPayment: 'செலுத்தும் முறை',
+        confirmSaveBtn: 'உறுதிசெய்து முன்னோட்டத்தில் சேர்க்க',
+        featEyebrow: 'முழுமையான அம்சங்கள்', featHeading: 'தினசரி வேகத்திற்கும் வணிக தெளிவிற்கும் வடிவமைக்கப்பட்டது.',
+        featDesc: 'Mobile OTP உள்நுழைவு மற்றும் பயோமெட்ரிக் பாதுகாப்பு முதல் உங்கள் கடை லோகோ மற்றும் MySQL கிளவுட் அறிக்கைகள் வரை அனைத்தும் ஒரே செயலியில்.',
+        f1Title: 'தமிழ் & ஆங்கில குரல் வழி செலவு AI', f1Desc: '"சாப்பாடு 150 ரூபாய்" அல்லது "Petrol 200 cash" எனப் பேசுங்கள். தொகை, செலுத்தும் முறை (பணம், UPI/GPay, கார்டு) மற்றும் வகையைத் தானாக நிரப்பும்.',
+        f2Title: 'கைரேகை, முக அடையாளம் & OTP பாதுகாப்பு', f2Desc: 'உங்கள் நிதி விவரங்களை கைரேகை & முக அடையாள பூட்டுடன் பாதுகாக்கவும். 10 இலக்க மொபைல் OTP மூலம் உடனே உள்நுழையவும்.',
+        f3Title: 'முழுமையான வருமானம் & நிகர பணப்புழக்கம்', f3Desc: 'மாத சம்பளம், வணிக விற்பனை, ஃப்ரீலான்ஸ், வாடகை மற்றும் இதர வருமானங்களைச் செலவுகளுடன் ஒப்பிட்டு நிகர சேமிப்பை உடனே காண்க.',
+        f4Title: 'காட்சி அறிக்கைகள் & தனிப்பயன் தேதிகள்', f4Desc: 'இந்த வாரம், இந்த மாதம், கடந்த 30 நாட்கள் அல்லது விருப்ப தேதி வரம்பில் வகை மற்றும் செலுத்தும் முறை விளக்கப்படங்களைக் காண்க.',
+        f5Title: 'தனிப்பயன் வகைகள், பட்ஜெட் & உங்கள் லோகோ', f5Desc: 'மாத பட்ஜெட் வரம்புகளுடன் புதிய வகைகளை உருவாக்குங்கள் — மேலும் உங்கள் வணிகம்/கடை லோகோவை அனைத்து திரைகளிலும் அமைக்கலாம்.',
+        f6Title: 'நேரலை MySQL கிளவுட் ஒத்திசைவு', f6Desc: 'பாதுகாப்பான REST API மற்றும் MySQL தரவுத்தளத்துடன் உங்கள் தரவுகள் பாதுகாப்பாக சேமிக்கப்படும்.',
+        f7Title: 'உடனடி மொழி மாற்றம் (தமிழ் ↔ English)', f7Desc: 'அமைப்புகளில் எப்போது வேண்டுமானாலும் தமிழ் அல்லது ஆங்கிலத்திற்கு மாறலாம். தேதி, வகைகள் மற்றும் குரல் பதிவு உடனே மாறும்.',
+        stepsEyebrow: '60 நொடிகளில் தொடங்குங்கள்', stepsHeading: 'மூன்று எளிய படிகளில் தெளிவான நிதி நிர்வாகம்.',
+        step1Title: 'Mobile OTP மூலம் உள்நுழைக', step1Desc: '10 இலக்க மொபைல் எண்ணை உள்ளிட்டு உடனடி 3 நாட்கள் இலவச சோதனையைத் தொடங்குங்கள்.',
+        step2Title: 'பேசி அல்லது தட்டி பதிவிடுக', step2Desc: 'தமிழ்/ஆங்கில குரல் AI அல்லது விரைவு படிவம் மூலம் செலவு & வருமானங்களை வகைப்படுத்தி சேமிக்கவும்.',
+        step3Title: 'நேரலை அறிக்கைகளைக் காண்க', step3Desc: 'தினசரி, வாராந்திர மற்றும் மாதாந்திர செலவு-வருமான பகுப்பாய்வுகளை உடனுக்குடன் பார்வையிடுங்கள்.',
+        repEyebrow: 'நேரலை பகுப்பாய்வு முன்னோட்டம்', repHeading: 'ஒவ்வொரு காலத்திற்கும் தெளிவான பணப்புழக்க அறிக்கை.',
+        repDesc: 'கீழே காலத்தை மாற்றி வருமானம், செலவு, முக்கிய வகைகள் மற்றும் செலுத்தும் முறை பகிர்வைப் பாருங்கள்.',
+        repCardTitle: 'பணப்புழக்கம் & செலவு பகுப்பாய்வு', repCardSub: 'மாதிரி அறிக்கை தரவுகள் (இந்திய ரூபாய் ₹)',
+        perWeek: 'இந்த வாரம்', perMonth: 'இந்த மாதம்', per30: 'கடந்த 30 நாட்கள்', perAll: 'முழு காலம்',
+        kpiIncome: 'மொத்த வருமானம்', kpiExpense: 'மொத்த செலவு', kpiNet: 'நிகர இருப்பு', kpiVoice: 'குரல் பதிவுகள்',
+        repCatTitle: 'வகை வாரியான பகிர்வு', repPayTitle: 'செலுத்தும் முறை பகிர்வு',
+        priceEyebrow: 'எளிய வெளிப்படையான கட்டணம்', priceHeading: '3 நாட்கள் இலவசம். பின்னர் ₹200/மாதம்.',
+        priceDesc: 'மறைமுகக் கட்டணங்கள் இல்லாத ஒரே முழுமையான திட்டம் — Razorpay மூலம் உடனடி செயல்படுத்தல்.',
+        trialBadge: '3 நாட்கள் இலவச சோதனை', trialTitle: 'இலவசமாக முயற்சிக்கவும்', trialDesc: 'மொபைல் OTP மூலம் உடனடி அணுகல். குரல் AI மற்றும் அறிக்கைகளை முழுமையாக சோதிக்கவும்.', trialPeriod: '/ 3 முழு நாட்கள்',
+        pt1: 'தமிழ் & ஆங்கில குரல் வழி செலவு AI', pt2: 'வரம்பற்ற செலவு & வருமான பதிவுகள்', pt3: 'டாஷ்போர்டு & வகை விளக்கப்படங்கள்', pt4: 'தொடங்க கார்டு அல்லது UPI தேவையில்லை', trialBtn: '3 நாட்கள் இலவச சோதனை',
+        proBadge: 'மாதாந்திர முழு அணுகல்', proTitle: 'மாதாந்திர சந்தா திட்டம்', proDesc: 'தனிநபர், பணியாளர் & வணிக செலவு கண்காணிப்பிற்கான தடையற்ற முழு அணுகல்.', proPeriod: '/ மாதம்',
+        pm1: 'இலவச சோதனையின் அனைத்து அம்சங்களும்', pm2: 'நேரலை MySQL கிளவுட் பேக்கப் & ஒத்திசைவு', pm3: 'உங்கள் கடை / வணிக லோகோவை பதிவேற்றலாம்', pm4: 'தனிப்பயன் வகைகள், பட்ஜெட் & தேதி அறிக்கைகள்', pm5: 'கைரேகை/முக பூட்டு + Android, Web & Windows',
+        proBtn: 'Razorpay மூலம் ₹200 / மாதம் செலுத்துக', rzpSecured: 'Razorpay பாதுகாப்பான கட்டண சேவை',
+        platEyebrow: 'எல்லா சாதனங்களிலும்', platHeading: 'ஒரே கணக்கு. Android, Web & Windows.',
+        platAndroidTitle: 'Android செயலி', platAndroidDesc: 'கைரேகை & முக அடையாள பூட்டு மற்றும் வேகமான குரல் பதிவுடன் மொபைலுக்கான முழு செயலி.',
+        platWebTitle: 'வெப் செயலி (Web)', platWebDesc: 'எந்த மொபைல் அல்லது கணினியிலும் Chrome/Edge வழியாக நேரடியாகப் பயன்படுத்தலாம்.',
+        platWinTitle: 'Windows கணினி', platWinDesc: 'கடை கவுண்டர் மற்றும் அலுவலக மேசைகளில் முழு திரையில் அறிக்கைகளைக் காண சிறந்தது.',
+        faqEyebrow: 'கேள்விகள் & பதில்கள்', faqHeading: 'அடிக்கடி கேட்கப்படும் கேள்விகள்',
+        q1: '3 நாட்கள் இலவச சோதனை எப்படி செயல்படும்?', a1: 'உங்கள் 10 இலக்க மொபைல் எண் OTP மூலம் உள்நுழைந்தவுடன் புதிய பயனர்களுக்கு 3 முழு நாட்கள் இலவச அணுகல் தானாக வழங்கப்படும்.',
+        q2: 'தமிழில் பேசினாலும் செலவு பதிவாகுமா?', a2: 'ஆம்! "சாப்பாடு 150 ரூபாய்" அல்லது "பெட்ரோல் 300 ஜிபே" எனத் தமிழில் பேசினாலே தொகை, வகை மற்றும் செலுத்தும் முறை தானாக நிரப்பப்படும்.',
+        q3: 'கடை மற்றும் வணிக செலவுகளுக்குப் பயன்படுத்தலாமா?', a3: 'நிச்சயமாக! வணிக வருமானம், கடை செலவுகள், பட்ஜெட் வரம்புகள் ஆகியவற்றைக் கண்காணித்து உங்கள் கடை லோகோவையும் செயலியில் அமைக்கலாம்.',
+        q4: '₹200 மாதாந்திர சந்தா எவ்வாறு செலுத்துவது?', a4: 'செயலியின் உள்ளேயே Razorpay மூலம் UPI (GPay, PhonePe, Paytm), கார்டு அல்லது NetBanking வழியாகப் பாதுகாப்பாக செலுத்தலாம்.',
+        ctaHeading: 'உங்கள் ஒவ்வொரு ரூபாயையும் தெளிவாக கண்காணிக்க தயாரா?', ctaDesc: 'தமிழ் & ஆங்கில குரல் AI உடன் செலவு மற்றும் வருமானங்களை எளிதாக நிர்வகிக்க இன்றே தொடங்குங்கள்.',
+        ctaPrimary: '3 நாட்கள் இலவச சோதனை', ctaSecondary: 'குரல் பதிவை முயற்சிக்க',
+        footerAbout: 'தமிழ் & ஆங்கில குரல் AI, பயோமெட்ரிக் பாதுகாப்பு, நேரலை பணப்புழக்க அறிக்கைகள் மற்றும் MySQL கிளவுட் ஒத்திசைவு கொண்ட நவீன செலவு கண்காணிப்பு செயலி.',
+        footerProduct: 'தயாரிப்பு', footerAccess: 'தொடங்குங்கள்', footerLegal: 'சட்ட விவரங்கள்', privacyLink: 'தனியுரிமைக் கொள்கை (Privacy Policy)', termsLink: 'விதிமுறைகள் (Terms & Conditions)', deleteDataLink: 'கணக்கு & தரவு நீக்கம்', monthlyPlanLink: 'மாதாந்திர திட்டம் (₹200/மாதம்)', trialLink: '3 நாட்கள் இலவச சோதனை', rights: 'அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
+        modalTrialTitle: 'Thanvibiz Expense Tracker பதிவிறக்கம்', modalTrialSub: 'Google Play-இல் Android செயலியை நிறுவி நேரலை கிளவுட் தரவுத்தளத்துடன் 3 நாட்கள் இலவச சோதனையைத் தொடங்குங்கள்.',
+        modalStep1: 'Google Play வழியாக Thanvibiz Expense Tracker செயலியை நிறுவவும்.', modalStep2: 'உங்கள் 10 இலக்க மொபைல் எண் OTP மூலம் 3 நாட்கள் இலவச சோதனையைத் தொடங்குங்கள்.', modalStep3: 'தமிழ் அல்லது ஆங்கில குரல் மூலம் உங்கள் செலவு & வருமானங்களைப் பதிவு செய்யுங்கள்.', modalPlayBtn: 'Google Play-இல் பதிவிறக்கவும்', modalLegalNote: 'செயலியைப் பயன்படுத்துவதன் மூலம் நீங்கள் ஒப்புக்கொள்கிறீர்கள்:',
+        enqEyebrow: 'தொடர்பு கொள்ள', enqHeading: 'கேள்வி உள்ளதா? எங்களுக்கு விசாரணை அனுப்புங்கள்.', enqDesc: 'உங்கள் கடை அல்லது நிறுவனத்திற்கான டெமோ, அமைப்பு உதவி அல்லது தனிப்பயன் தேவைகளுக்கு கீழே உள்ள படிவத்தை நிரப்பவும் — உங்கள் தகவல் நேரடியாக எங்கள் குழுவிற்கு மின்னஞ்சல் செய்யப்படும்.',
+        enqInfoBadge: 'நேரடி ஆதரவு மையம்', enqInfoTitle: 'தன்வி டெக்னாலஜிஸுடன் பேசுங்கள்', enqInfoSub: 'தனிநபர் செலவு கண்காணிப்பு அல்லது உங்கள் வணிகம் மற்றும் பணியாளர்களுக்கான முழு அமைப்பு — எதற்கும் நாங்கள் உதவத் தயாராக உள்ளோம்.',
+        enqEmailCardLabel: 'விசாரணை மின்னஞ்சல்', enqResponseLabel: 'பதில் நேரம்', enqResponseVal: 'பொதுவாக 24 மணி நேரத்தில் பதில்',
+        enqSetupLabel: 'வணிகம் & தனிப்பயன் அமைப்பு', enqSetupVal: 'கடை லோகோ, பல பயனர்கள் & கிளவுட் ஆதரவு',
+        enqTrust1: 'தமிழ் & ஆங்கில ஆதரவு', enqTrust2: '100% பாதுகாப்பு • ஸ்பேம் இல்லை',
+        enqFormTitle: 'உங்கள் விசாரணையை அனுப்பவும்', enqFormSub: '* குறியிடப்பட்ட புலங்கள் கட்டாயம் நிரப்பப்பட வேண்டும்.',
+        enqLabelName: 'முழு பெயர்', enqPhName: 'எ.கா. ராஜேஷ் குமார்',
+        enqLabelPhone: 'மொபைல் எண்', enqPhPhone: '+91 98765 43210',
+        enqLabelEmail: 'மின்னஞ்சல் முகவரி', enqPhEmail: 'you@example.com',
+        enqLabelTopic: 'விசாரணை வகை', enqOptGeneral: 'பொது விசாரணை', enqOptDemo: 'வணிகம் / கடை டெமோ', enqOptPlan: 'மாதாந்திர சந்தா (₹200/மாதம்)', enqOptCustom: 'தனிப்பயன் அமைப்பு & லோகோ', enqOptSupport: 'தொழில்நுட்ப உதவி',
+        enqLabelCompany: 'நிறுவனம் / கடை பெயர் (விருப்பம்)', enqPhCompany: 'எ.கா. ஸ்ரீ முருகன் டிரேடர்ஸ்',
+        enqLabelMessage: 'செய்தி / தேவை விவரம்', enqPhMessage: 'உங்கள் தேவை, பயனர் எண்ணிக்கை அல்லது கேள்வியை இங்கே எழுதவும்...',
+        enqSubmitBtn: 'விசாரணை அனுப்புக', enqSendingBtn: 'அனுப்புகிறது...', enqDirectNote: 'நேரடி மின்னஞ்சல்:'
+      }
+    };
+
+    function formatINR(num) {
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    // ==================== LANGUAGE SWITCH ====================
+    function setLang(lang) {
+      currentLang = lang;
+      document.body.classList.toggle('lang-ta', lang === 'ta');
+      document.documentElement.lang = lang === 'ta' ? 'ta' : 'en';
+      document.getElementById('langEnBtn').classList.toggle('active', lang === 'en');
+      document.getElementById('langTaBtn').classList.toggle('active', lang === 'ta');
+
+      const dict = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.setAttribute('placeholder', dict[key]);
+      });
+
+      updatePhoneDate();
+      renderPhoneBody();
+      renderReports();
+      parseAndRenderVoice(document.getElementById('voicePhraseInput').value);
+    }
+
+    function updatePhoneDate() {
+      const d = new Date();
+      const el = document.getElementById('phoneDateText');
+      if (currentLang === 'ta') {
+        const days = ['ஞாயி','திங்','செவ்','புதன்','வியா','வெள்','சனி'];
+        const mons = ['ஜன','பிப்','மார்ச்','ஏப்','மே','ஜூன்','ஜூலை','ஆக','செப்','அக்','நவ','டிச'];
+        el.textContent = `${days[d.getDay()]}, ${d.getDate()} ${mons[d.getMonth()]}`;
+      } else {
+        el.textContent = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+      }
+    }
+
+    // ==================== INTERACTIVE PHONE RENDERER ====================
+    function switchPhoneTab(tab) {
+      currentPhoneTab = tab;
+      document.querySelectorAll('.phone-tab').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+      });
+      renderPhoneBody();
+    }
+
+    function renderPhoneBody() {
+      const container = document.getElementById('phoneBody');
+      const isTa = currentLang === 'ta';
+
+      const totalExpense = phoneTransactions.reduce((s, t) => s + t.amount, 0) + 20100; // base month history + visible recent
+      const todayExpense = phoneTransactions.filter(t => t.day === 'Today').reduce((s, t) => s + t.amount, 0);
+      const weekExpense = phoneTransactions.reduce((s, t) => s + t.amount, 0);
+      const totalIncome = phoneIncomes.reduce((s, i) => s + i.amount, 0);
+      const netFlow = totalIncome - totalExpense;
+
+      if (currentPhoneTab === 'dashboard') {
+        // Compute category slices for SVG donut
+        const totalsByCat = {};
+        phoneTransactions.forEach(t => {
+          totalsByCat[t.category] = (totalsByCat[t.category] || 0) + t.amount;
+        });
+        const sortedCats = Object.entries(totalsByCat).sort((a, b) => b[1] - a[1]).slice(0, 4);
+        const catSum = sortedCats.reduce((s, [, v]) => s + v, 0) || 1;
+        const radius = 28;
+        const circ = 2 * Math.PI * radius;
+        let offset = 0;
+
+        const circles = sortedCats.map(([catKey, val]) => {
+          const frac = val / catSum;
+          const dash = Math.max(frac * circ - 2, 2);
+          const color = (categoryMeta[catKey] || categoryMeta.Food).color;
+          const seg = `<circle cx="39" cy="39" r="${radius}" fill="none" stroke="${color}" stroke-width="11" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" stroke-linecap="butt" />`;
+          offset += frac * circ;
+          return seg;
+        }).join('');
+
+        const legendHtml = sortedCats.map(([catKey, val]) => {
+          const meta = categoryMeta[catKey] || categoryMeta.Food;
+          const pct = Math.round((val / catSum) * 100);
+          return `
+            <div class="legend-row">
+              <span class="legend-label"><span class="legend-dot" style="background:${meta.color}"></span>${isTa ? meta.ta : meta.en}</span>
+              <span class="legend-val num">${pct}%</span>
+            </div>`;
+        }).join('');
+
+        const recentHtml = phoneTransactions.slice(0, 3).map(tx => {
+          const meta = categoryMeta[tx.category] || categoryMeta.Food;
+          return `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-ico" style="background:${meta.bg}">${meta.icon}</div>
+                <div class="tx-info">
+                  <div class="tx-title-row">
+                    <span class="tx-title">${isTa ? (tx.titleTa || tx.title) : tx.title}</span>
+                    ${tx.voice ? `<span class="voice-chip">${isTa ? 'குரல்' : 'VOICE'}</span>` : ''}
+                  </div>
+                  <div class="tx-sub">${tx.payment} • ${isTa ? meta.ta : meta.en}</div>
+                </div>
+              </div>
+              <div class="tx-amt num">-${formatINR(tx.amount)}</div>
+            </div>`;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="app-hero-card">
+            <div class="app-hero-label">
+              <span>${isTa ? 'இந்த மாத செலவு' : "This Month's Spend"}</span>
+              <span class="app-hero-badge">${isTa ? 'மாதாந்திரம்' : 'Monthly'}</span>
+            </div>
+            <div class="app-hero-amount num">${formatINR(totalExpense)}</div>
+            <div class="app-hero-meta">
+              <span class="num">${phoneTransactions.length + 33} ${isTa ? 'பரிவர்த்தனைகள்' : 'Transactions'}</span>
+              <span class="app-net-pill num">${isTa ? 'நிகரம்' : 'Net'} +${formatINR(netFlow)}</span>
+            </div>
+          </div>
+
+          <div class="app-stat-row">
+            <div class="app-mini-stat">
+              <span>${isTa ? 'இன்றைய செலவு' : "Today's Expense"}</span>
+              <strong class="num">${formatINR(todayExpense)}</strong>
+              <em>${isTa ? 'இன்று' : 'Today'}</em>
+            </div>
+            <div class="app-mini-stat">
+              <span>${isTa ? 'இந்த வாரம்' : 'This Week'}</span>
+              <strong class="num">${formatINR(weekExpense)}</strong>
+              <em>${isTa ? '7 நாட்கள்' : '7 Days'}</em>
+            </div>
+          </div>
+
+          <div class="app-voice-strip" onclick="document.getElementById('voice-demo').scrollIntoView({behavior:'smooth'})">
+            <div class="app-voice-strip-left">
+              <div class="app-mic-dot">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              </div>
+              <div style="min-width:0;">
+                <h4>${isTa ? 'குரல் வழி செலவு பதிவு' : 'Voice Expense Recorder'}</h4>
+                <p>${isTa ? '"சாப்பாடு 150" / "பெட்ரோல் 200"' : '"Petrol 200" or "Lunch 150"'}</p>
+              </div>
+            </div>
+            <span class="app-voice-cta">${isTa ? 'பேசுக' : 'Try'}</span>
+          </div>
+
+          <div class="app-card">
+            <div class="app-card-head">
+              <h4>${isTa ? 'வகை வாரியான செலவுகள்' : 'Category Breakdown'}</h4>
+              <span>${isTa ? 'நேரலை' : 'Live'}</span>
+            </div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 78 78" style="transform: rotate(-90deg);">
+                <circle cx="39" cy="39" r="${radius}" fill="none" stroke="#EFEAFF" stroke-width="11" />
+                ${circles}
+              </svg>
+              <div class="donut-legend">${legendHtml}</div>
+            </div>
+          </div>
+
+          <div class="app-card">
+            <div class="app-card-head">
+              <h4>${isTa ? 'சமீபத்திய பரிவர்த்தனைகள்' : 'Recent Transactions'}</h4>
+              <span>${isTa ? 'அனைத்தும்' : 'Live Sync'}</span>
+            </div>
+            <div class="tx-list">${recentHtml}</div>
+          </div>
+        `;
+      } else if (currentPhoneTab === 'income') {
+        const incHtml = phoneIncomes.map(inc => `
+          <div class="tx-item">
+            <div class="tx-left">
+              <div class="tx-ico" style="background:${inc.bg}">${inc.icon}</div>
+              <div class="tx-info">
+                <div class="tx-title">${isTa ? inc.titleTa : inc.title}</div>
+                <div class="tx-sub">${inc.mode}</div>
+              </div>
+            </div>
+            <div class="tx-amt income num">+${formatINR(inc.amount)}</div>
+          </div>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="app-hero-card" style="background:linear-gradient(135deg,#15803D 0%,#22C55E 100%); box-shadow:0 12px 24px rgba(22,163,74,0.28);">
+            <div class="app-hero-label">
+              <span>${isTa ? 'இந்த மாத வருமானம்' : "This Month's Income"}</span>
+              <span class="app-hero-badge">MySQL</span>
+            </div>
+            <div class="app-hero-amount num">${formatINR(totalIncome)}</div>
+            <div class="app-hero-meta">
+              <span>${phoneIncomes.length} ${isTa ? 'வருமான ஆதாரங்கள்' : 'Active Sources'}</span>
+              <span class="app-net-pill num">+${Math.round((netFlow/totalIncome)*100)}% ${isTa ? 'சேமிப்பு' : 'Saved'}</span>
+            </div>
+          </div>
+
+          <div class="app-card" style="flex:1;">
+            <div class="app-card-head">
+              <h4>${isTa ? 'வருமான பதிவுகள்' : 'Income Entries'}</h4>
+              <span style="color:#16A34A;">+ ${isTa ? 'சேர்க்க' : 'Synced'}</span>
+            </div>
+            <div class="tx-list">${incHtml}</div>
+            <div style="margin-top:14px; padding:12px; border-radius:14px; background:#F0FDF4; border:1px solid #BBF7D0;">
+              <div style="font-size:11px; font-weight:700; color:#15803D; margin-bottom:4px;">${isTa ? 'நிகர பணப்புழக்கம் (வருமானம் - செலவு)' : 'Net Cash Flow (Income − Expense)'}</div>
+              <div class="num" style="font-size:20px; font-weight:800; color:#166534;">+${formatINR(netFlow)}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        const paySplits = [
+          { label: isTa ? 'யுபிஐ / ஜிபே' : 'UPI / GPay', pct: 58, color: '#6C5CE7' },
+          { label: isTa ? 'பணம் (Cash)' : 'Cash', pct: 25, color: '#16A34A' },
+          { label: isTa ? 'கார்டு (Card)' : 'Card', pct: 17, color: '#06B6D4' },
+        ];
+        container.innerHTML = `
+          <div class="app-card">
+            <div class="app-card-head">
+              <h4>${isTa ? 'பணப்புழக்க சுருக்கம்' : 'Cash-Flow Summary'}</h4>
+              <span>${isTa ? 'இந்த மாதம்' : 'This Month'}</span>
+            </div>
+            <div class="app-stat-row" style="margin-bottom:10px;">
+              <div class="app-mini-stat" style="background:#F0FDF4; border-color:#BBF7D0;">
+                <span style="color:#15803D;">${isTa ? 'வருமானம்' : 'Income'}</span>
+                <strong class="num" style="color:#166534;">${formatINR(totalIncome)}</strong>
+              </div>
+              <div class="app-mini-stat" style="background:#FAF5FF; border-color:#E9D5FF;">
+                <span style="color:#6C5CE7;">${isTa ? 'செலவு' : 'Expense'}</span>
+                <strong class="num" style="color:#4C1D95;">${formatINR(totalExpense)}</strong>
+              </div>
+            </div>
+            <div style="padding:10px 12px; border-radius:14px; background:#F8F7FD; border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:11.5px; font-weight:700; color:var(--ink-secondary);">${isTa ? 'சராசரி / பதிவு' : 'Average / Entry'}</span>
+              <strong class="num" style="font-size:14px; color:var(--ink);">${formatINR(totalExpense / (phoneTransactions.length + 33))}</strong>
+            </div>
+          </div>
+
+          <div class="app-card" style="flex:1;">
+            <div class="app-card-head">
+              <h4>${isTa ? 'செலுத்தும் முறை பகிர்வு' : 'Payment Mode Split'}</h4>
+              <span>100%</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
+              ${paySplits.map(p => `
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; margin-bottom:4px;">
+                    <span>${p.label}</span>
+                    <span class="num">${p.pct}%</span>
+                  </div>
+                  <div style="height:8px; background:#EFEAFF; border-radius:99px; overflow:hidden;">
+                    <div style="width:${p.pct}%; height:100%; background:${p.color}; border-radius:99px;"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div style="margin-top:16px; padding:10px 12px; border-radius:14px; background:#FDF2F8; border:1px solid #FBCFE8; font-size:11px; font-weight:700; color:#9D174D;">
+              🎙️ ${isTa ? '64% பதிவுகள் குரல் AI மூலம் சேர்க்கப்பட்டவை' : '64% of transactions logged hands-free with Voice AI'}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // ==================== VOICE NLP PARSER (MODELED ON voice_service.dart) ====================
+    let lastParsed = null;
+
+    function parseVoicePhrase(raw) {
+      const text = (raw || '').trim();
+      const lower = text.toLowerCase();
+
+      // 1. Extract numeric amount
+      const numMatch = text.match(/(\d+(?:[.,]\d+)?)/);
+      const amount = numMatch ? parseFloat(numMatch[1].replace(',', '')) : 250;
+
+      // 2. Detect payment method
+      let payment = 'UPI / GPay';
+      if (/\b(cash|money|hand)\b|பணம்|ரொக்கம்/.test(lower)) {
+        payment = 'Cash';
+      } else if (/\b(card|credit|debit|visa|master)\b|கார்டு/.test(lower)) {
+        payment = 'Card';
+      } else if (/\b(upi|gpay|google pay|phonepe|paytm|online)\b|ஜிபே|யுபிஐ|போன்பே/.test(lower)) {
+        payment = 'UPI / GPay';
+      }
+
+      // 3. Detect Category
+      let category = 'Office';
+      if (/biryani|lunch|dinner|breakfast|coffee|tea|food|hotel|snack|pizza|swiggy|zomato|சாப்பாடு|உணவு|டிபன்|காபி|டீ|பிரியாணி/.test(lower)) {
+        category = 'Food';
+      } else if (/petrol|diesel|fuel|auto|cab|uber|ola|bus|train|metro|ticket|travel|bike|பெட்ரோல்|டீசல்|ஆட்டோ|பஸ்|பயணம்/.test(lower)) {
+        category = 'Transport';
+      } else if (/bill|electricity|eb|rent|wifi|internet|recharge|water|gas|மின்சாரம்|கட்டணம்|வாடகை|ரீசார்ஜ்/.test(lower)) {
+        category = 'Bills';
+      } else if (/grocery|groceries|vegetable|milk|fruit|rice|supermarket|mart|மளிகை|காய்கறி|பால்|அரிசி/.test(lower)) {
+        category = 'Groceries';
+      } else if (/shirt|dress|shoe|amazon|flipkart|shop|cloth|துணி|ஷாப்பிங்/.test(lower)) {
+        category = 'Shopping';
+      } else if (/office|stationery|printer|salary|staff|client|courier|shop|அலுவலகம்|கடை/.test(lower)) {
+        category = 'Office';
+      }
+
+      // 4. Clean title by removing amount, currency & payment noise words
+      let clean = text
+        .replace(/(\d+(?:[.,]\d+)?)/g, '')
+        .replace(/\b(rs\.?|inr|rupees?|rupee|for|paid|spent|by|via|using|in|cash|upi|gpay|google pay|phonepe|paytm|card|credit|debit)\b/gi, '')
+        .replace(/(ரூபாய்|ரூ|பணம்|ரொக்கம்|ஜிபே|யுபிஐ|போன்பே|கார்டு|செலவு)/g, '')
+        .replace(/[₹,\-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!clean) {
+        const meta = categoryMeta[category] || categoryMeta.Food;
+        clean = currentLang === 'ta' ? meta.ta : meta.en;
+      } else {
+        clean = clean.replace(/\b[a-z]/g, ch => ch.toUpperCase());
+      }
+
+      return { amount: isNaN(amount) || amount <= 0 ? 100 : amount, title: clean, category, payment };
+    }
+
+    function parseAndRenderVoice(rawText) {
+      const parsed = parseVoicePhrase(rawText);
+      lastParsed = parsed;
+      const meta = categoryMeta[parsed.category] || categoryMeta.Food;
+      const isTa = currentLang === 'ta';
+
+      document.getElementById('parsedAmount').textContent = formatINR(parsed.amount);
+      document.getElementById('parsedTitle').textContent = parsed.title;
+      document.getElementById('parsedCategory').innerHTML =
+        `<span class="cat-dot" style="background:${meta.color}"></span><span>${isTa ? meta.ta : meta.en}</span>`;
+
+      let payLabel = parsed.payment;
+      if (isTa) {
+        if (parsed.payment === 'Cash') payLabel = 'பணம் (Cash)';
+        else if (parsed.payment === 'Card') payLabel = 'கார்டு (Card)';
+        else payLabel = 'யுபிஐ / ஜிபே';
+      }
+      document.getElementById('parsedPayment').textContent = payLabel;
+    }
+
+    function useSample(phrase) {
+      const input = document.getElementById('voicePhraseInput');
+      input.value = phrase;
+      parseAndRenderVoice(phrase);
+      input.focus();
+    }
+
+    function saveParsedToPhone() {
+      if (!lastParsed) return;
+      phoneTransactions.unshift({
+        id: Date.now(),
+        title: lastParsed.title,
+        titleTa: lastParsed.title,
+        amount: lastParsed.amount,
+        category: lastParsed.category,
+        payment: lastParsed.payment,
+        voice: true,
+        day: 'Today'
+      });
+
+      currentPhoneTab = 'dashboard';
+      document.querySelectorAll('.phone-tab').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === 'dashboard');
+      });
+      renderPhoneBody();
+
+      const msg = currentLang === 'ta'
+        ? `சேர்க்கப்பட்டது: ${lastParsed.title} (${formatINR(lastParsed.amount)}) — மேலே மொபைல் முன்னோட்டத்தைப் பார்க்கவும்!`
+        : `Added "${lastParsed.title}" (${formatINR(lastParsed.amount)}) to the live phone dashboard above!`;
+      showToast(msg);
+    }
+
+    // Web Speech API Live Mic Support
+    let activeRecognition = null;
+    function startWebSpeech() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const statusEl = document.getElementById('voiceStatusNote');
+      const micBtn = document.getElementById('micBtn');
+
+      if (!SpeechRec) {
+        statusEl.innerHTML = `<span style="color:#D97706;font-weight:700;">${
+          currentLang === 'ta'
+            ? 'இந்த உலாவியில் நேரலை மைக் ஆதரவு இல்லை — மேலே உள்ள மாதிரி வாக்கியங்களைத் தட்டவும் அல்லது தட்டச்சு செய்யவும்.'
+            : 'Browser Speech API not supported here — tap any sample phrase or type directly above!'
+        }</span>`;
+        return;
+      }
+
+      if (activeRecognition) {
+        activeRecognition.stop();
+        return;
+      }
+
+      const rec = new SpeechRec();
+      activeRecognition = rec;
+      rec.lang = currentLang === 'ta' ? 'ta-IN' : 'en-IN';
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+
+      micBtn.classList.add('listening');
+      statusEl.innerHTML = `<span style="color:#DB2777;font-weight:700;">🎙️ ${
+        currentLang === 'ta' ? 'கேட்கிறது... இப்போது பேசுங்கள் (எ.கா: "சாப்பாடு 150")' : 'Listening... speak now (e.g. "Petrol 250 cash")'
+      }</span>`;
+
+      rec.onresult = (event) => {
+        const transcript = Array.from(event.results).map(r => r[0].transcript).join('');
+        document.getElementById('voicePhraseInput').value = transcript;
+        parseAndRenderVoice(transcript);
+      };
+
+      rec.onerror = () => {
+        statusEl.innerHTML = `<span style="color:#6B7280;">${
+          currentLang === 'ta' ? 'மைக் அனுமதி கிடைக்கவில்லை — தட்டச்சு செய்து முயற்சிக்கவும்.' : 'Mic unavailable — you can still type or tap any sample phrase.'
+        }</span>`;
+      };
+
+      rec.onend = () => {
+        micBtn.classList.remove('listening');
+        activeRecognition = null;
+      };
+
+      rec.start();
+    }
+
+    // ==================== REPORTS EXPLORER ====================
+    function setReportPeriod(period) {
+      currentReportPeriod = period;
+      document.querySelectorAll('.period-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-period') === period);
+      });
+      renderReports();
+    }
+
+    function renderReports() {
+      const ds = reportDatasets[currentReportPeriod];
+      const isTa = currentLang === 'ta';
+      const net = ds.income - ds.expense;
+      const rate = Math.round((net / ds.income) * 100);
+      const avg = Math.round(ds.expense / ds.count);
+
+      document.getElementById('kpiIncomeVal').textContent = formatINR(ds.income);
+      document.getElementById('kpiIncomeSub').textContent = isTa ? ds.topIncTa : ds.topIncEn;
+      document.getElementById('kpiExpenseVal').textContent = formatINR(ds.expense);
+      document.getElementById('kpiExpenseSub').textContent = isTa ? `${ds.count} பரிவர்த்தனைகள்` : `${ds.count} transactions`;
+      document.getElementById('kpiNetVal').textContent = '+' + formatINR(net);
+      document.getElementById('kpiNetSub').textContent = isTa ? `${rate}% சேமிப்பு விகிதம்` : `${rate}% net savings rate`;
+      document.getElementById('kpiVoiceVal').textContent = isTa ? `${ds.voice} பதிவுகள்` : `${ds.voice} spoken`;
+      document.getElementById('kpiVoiceSub').textContent = isTa ? `சராசரி ${formatINR(avg)} / பதிவு` : `Avg ${formatINR(avg)} / entry`;
+
+      const maxCat = Math.max(...ds.categories.map(c => c.amount));
+      document.getElementById('reportCategoryBars').innerHTML = ds.categories.map(c => {
+        const meta = categoryMeta[c.key] || categoryMeta.Food;
+        const pct = Math.round((c.amount / ds.expense) * 100);
+        const widthPct = Math.max(12, Math.round((c.amount / maxCat) * 100));
+        return `
+          <div>
+            <div class="bar-row-head">
+              <span>${meta.icon} ${isTa ? meta.ta : meta.en}</span>
+              <span class="amt num">${formatINR(c.amount)} <span style="color:var(--ink-muted);font-weight:600;">(${pct}%)</span></span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${widthPct}%; background:${meta.color};"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('reportPaymentBars').innerHTML = ds.payments.map(p => `
+        <div>
+          <div class="bar-row-head">
+            <span>${isTa ? p.ta : p.en}</span>
+            <span class="amt num">${formatINR(p.amount)} <span style="color:var(--ink-muted);font-weight:600;">(${p.pct}%)</span></span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${p.pct}%; background:${p.color};"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== FAQ, MODAL, MOBILE MENU, TOAST ====================
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(el => {
+        el.classList.remove('open');
+        el.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    function openTrialModal(mode) {
+      const modal = document.getElementById('trialModal');
+      if (mode === 'upgrade') {
+        document.getElementById('modalTitle').textContent =
+          currentLang === 'ta' ? '₹200/மாதம் சந்தா — செயலியில் மேம்படுத்துக' : 'Monthly Plan (₹200/mo) — Subscribe In-App';
+      } else {
+        document.getElementById('modalTitle').textContent = i18n[currentLang].modalTrialTitle;
+      }
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeTrialModal() {
+      document.getElementById('trialModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobileDrawer');
+      const btn = document.getElementById('mobileMenuBtn');
+      const open = drawer.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+    }
+
+    function closeMobileMenu() {
+      document.getElementById('mobileDrawer').classList.remove('open');
+      document.getElementById('mobileMenuBtn').setAttribute('aria-expanded', 'false');
+    }
+
+    let toastTimer = null;
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = text;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+    }
+
+    // ==================== ENQUIRY FORM SUBMISSION ====================
+    const ENQUIRY_TARGET_EMAIL = 'hr@thanvitechnologies.com';
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function setEnquiryStatus(type, htmlMessage) {
+      const box = document.getElementById('enquiryStatus');
+      box.className = 'enq-status';
+      if (!type || !htmlMessage) {
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.add('show', type);
+      box.innerHTML = htmlMessage;
+    }
+
+    function buildEnquiryMailtoUrl(payload) {
+      const subject = `New Enquiry - ${payload.name}`;
+      const bodyLines = [
+        `Name: ${payload.name}`,
+        `Mobile Number: ${payload.phone}`,
+        `Email: ${payload.email}`,
+        payload.company ? `Company / Shop: ${payload.company}` : null,
+        `Enquiry Type: ${payload.enquiry_type}`,
+        `Message: ${payload.message}`
+      ].filter(line => line !== null).join('\n');
+
+      return `mailto:${ENQUIRY_TARGET_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines)}`;
+    }
+
+    async function fetchWithTimeout(url, options, timeoutMs) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function sendEnquiryViaServer(payload) {
+      const res = await fetchWithTimeout('./send_enquiry.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      }, 15000);
+
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (!contentType.includes('application/json')) {
+        return { ok: false, message: '' };
+      }
+      const data = await res.json().catch(() => ({}));
+      return {
+        ok: res.ok && data && data.status === 'success',
+        message: (data && data.message) ? String(data.message) : ''
+      };
+    }
+
+    async function handleEnquirySubmit(event) {
+      event.preventDefault();
+
+      const form = event.currentTarget;
+      const isTa = currentLang === 'ta';
+      const nameEl = document.getElementById('enqName');
+      const phoneEl = document.getElementById('enqPhone');
+      const emailEl = document.getElementById('enqEmail');
+      const topicEl = document.getElementById('enqTopic');
+      const companyEl = document.getElementById('enqCompany');
+      const msgEl = document.getElementById('enqMessage');
+      const honeyEl = document.getElementById('enqHoney');
+      const submitBtn = document.getElementById('enqSubmitBtn');
+      const submitText = document.getElementById('enqSubmitText');
+
+      [nameEl, phoneEl, emailEl, msgEl].forEach(el => el.classList.remove('invalid'));
+      setEnquiryStatus('', '');
+
+      // Honeypot bot guard
+      if (honeyEl && honeyEl.value.trim() !== '') {
+        form.reset();
+        setEnquiryStatus('success', isTa
+          ? 'நன்றி! உங்கள் விசாரணை வெற்றிகரமாக அனுப்பப்பட்டது.'
+          : 'Thank you! Your enquiry has been sent successfully.');
+        return;
+      }
+
+      const name = nameEl.value.trim();
+      const phone = phoneEl.value.trim();
+      const email = emailEl.value.trim();
+      const enquiryType = topicEl.value;
+      const company = companyEl.value.trim();
+      const message = msgEl.value.trim();
+
+      const phoneDigits = phone.replace(/\D+/g, '');
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+      if (name.length < 2) {
+        nameEl.classList.add('invalid');
+        nameEl.focus();
+        setEnquiryStatus('error', isTa
+          ? 'தயவுசெய்து உங்கள் முழு பெயரை உள்ளிடவும்.'
+          : 'Please enter your full name.');
+        return;
+      }
+
+      if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+        phoneEl.classList.add('invalid');
+        phoneEl.focus();
+        setEnquiryStatus('error', isTa
+          ? 'தயவுசெய்து சரியான மொபைல் எண்ணை உள்ளிடவும்.'
+          : 'Please enter a valid mobile number.');
+        return;
+      }
+
+      if (!emailRegex.test(email)) {
+        emailEl.classList.add('invalid');
+        emailEl.focus();
+        setEnquiryStatus('error', isTa
+          ? 'தயவுசெய்து சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.'
+          : 'Please enter a valid email address.');
+        return;
+      }
+
+      if (message.length < 5) {
+        msgEl.classList.add('invalid');
+        msgEl.focus();
+        setEnquiryStatus('error', isTa
+          ? 'தயவுசெய்து உங்கள் செய்தி அல்லது தேவையை சுருக்கமாக எழுதவும்.'
+          : 'Please enter a brief message describing your enquiry.');
+        return;
+      }
+
+      const payload = {
+        name,
+        phone,
+        email,
+        company,
+        enquiry_type: enquiryType,
+        message
+      };
+
+      const mailtoUrl = buildEnquiryMailtoUrl(payload);
+
+      // Local file:// preview cannot execute PHP — open prefilled email client
+      if (window.location.protocol === 'file:') {
+        setEnquiryStatus('info', isTa
+          ? `உங்கள் மின்னஞ்சல் செயலி திறக்கப்படுகிறது. திறக்கவில்லை எனில் <a href="${mailtoUrl}">இங்கே தட்டி ${ENQUIRY_TARGET_EMAIL}-க்கு அனுப்பவும்</a>.`
+          : `Opening your email app to send to <strong>${ENQUIRY_TARGET_EMAIL}</strong>. If it didn't open, <a href="${mailtoUrl}">click here to send via email</a>.`);
+        window.location.href = mailtoUrl;
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.classList.add('loading');
+      submitText.textContent = i18n[currentLang].enqSendingBtn;
+
+      try {
+        let result = { ok: false, message: '' };
+        try {
+          result = await sendEnquiryViaServer(payload);
+        } catch (err) {
+          console.warn('Enquiry server request failed:', err);
+        }
+
+        if (result.ok) {
+          const safeName = escapeHtml(name);
+          form.reset();
+          setEnquiryStatus('success', isTa
+            ? `நன்றி, ${safeName}! உங்கள் விசாரணை <strong>${ENQUIRY_TARGET_EMAIL}</strong> முகவரிக்கு வெற்றிகரமாக அனுப்பப்பட்டது. விரைவில் எங்கள் குழு உங்களைத் தொடர்பு கொள்ளும்.`
+            : `Thank you, ${safeName}! Your enquiry has been sent to <strong>${ENQUIRY_TARGET_EMAIL}</strong>. Our team will get back to you shortly.`);
+          showToast(isTa
+            ? 'விசாரணை வெற்றிகரமாக அனுப்பப்பட்டது!'
+            : `Enquiry sent to ${ENQUIRY_TARGET_EMAIL}!`);
+        } else {
+          setEnquiryStatus('error', isTa
+            ? `இப்போது ஆன்லைனில் அனுப்ப முடியவில்லை. தயவுசெய்து <a href="${mailtoUrl}">இங்கே தட்டி ${ENQUIRY_TARGET_EMAIL}-க்கு நேரடியாக அனுப்பவும்</a>.`
+            : `Unable to send email from server right now. Please <a href="${mailtoUrl}">click here to send your enquiry to ${ENQUIRY_TARGET_EMAIL}</a>.`);
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('loading');
+        submitText.textContent = i18n[currentLang].enqSubmitBtn;
+      }
+    }
+
+    // ==================== INIT ====================
+    document.getElementById('enquiryForm').addEventListener('submit', handleEnquirySubmit);
+    ['enqName', 'enqPhone', 'enqEmail', 'enqMessage'].forEach(id => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        e.target.classList.remove('invalid');
+      });
+    });
+
+    document.getElementById('voicePhraseInput').addEventListener('input', (e) => {
+      parseAndRenderVoice(e.target.value);
+    });
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 12);
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeTrialModal();
+    });
+
+    // Progressive scroll reveal
+    if ('IntersectionObserver' in window) {
+      document.documentElement.classList.add('reveal-ready');
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+      document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    }
+
+    // Initial render
+    updatePhoneDate();
+    renderPhoneBody();
+    renderReports();
+    parseAndRenderVoice(document.getElementById('voicePhraseInput').value);
+  </script>
+</body>
+</html>

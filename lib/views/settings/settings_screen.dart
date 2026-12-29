@@ -1,15 +1,64 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../api/payment_config.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_strings.dart';
 import '../../widgets/expense_background.dart';
 import '../../widgets/thanvibiz_logo.dart';
+import '../auth/edit_profile_sheet.dart';
 import '../auth/login_screen.dart';
+import '../auth/upgrade_plan_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
+
+  void _showLegalDialog(
+    BuildContext context, {
+    required String title,
+    required String body,
+    required bool isTamil,
+  }) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        content: SingleChildScrollView(
+          child: Text(
+            body,
+            style: const TextStyle(
+              fontSize: 13.5,
+              height: 1.55,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: Text(isTamil ? 'மூடு' : 'Close'),
+          ),
+        ],
+      ),
+    );
+  }
 
   void _showLanguageDialog(BuildContext context, LanguageProvider langProv) {
     showModalBottomSheet(
@@ -327,7 +376,11 @@ class SettingsScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          auth.currentUser?.email ?? 'demo@expense.com',
+                          (auth.currentUser?.hasValidEmail == true)
+                              ? auth.currentUser!.email
+                              : ((auth.currentUser?.phone?.isNotEmpty == true)
+                                  ? '+91 ${auth.currentUser!.phone}'
+                                  : 'Tap Edit Profile to add details'),
                           style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -355,16 +408,24 @@ class SettingsScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFEDE9FE),
+                                color: (auth.currentUser?.isTrial ?? false)
+                                    ? const Color(0xFFFEF3C7)
+                                    : const Color(0xFFEDE9FE),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                auth.currentUser?.subscriptionEnd != null
-                                    ? '₹100/Mo • Valid till ${auth.currentUser!.subscriptionEnd}'
-                                    : '₹100/Mo Plan',
-                                style: const TextStyle(
+                                (auth.currentUser?.isTrial ?? false)
+                                    ? (isTamil
+                                        ? '3 நாள் சோதனை • ${auth.currentUser!.daysRemaining} நாட்கள்'
+                                        : '3-Day Free Trial • ${auth.currentUser!.daysRemaining}d left')
+                                    : (auth.currentUser?.subscriptionEnd != null
+                                        ? '₹${PaymentConfig.amountLabel}/Mo • Valid till ${auth.currentUser!.subscriptionEnd}'
+                                        : '₹${PaymentConfig.amountLabel}/Mo Plan'),
+                                style: TextStyle(
                                   fontSize: 11,
-                                  color: AppColors.primary,
+                                  color: (auth.currentUser?.isTrial ?? false)
+                                      ? const Color(0xFFB45309)
+                                      : AppColors.primary,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -372,6 +433,198 @@ class SettingsScreen extends StatelessWidget {
                           ],
                         ),
                       ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // COMPLETE / UPDATE PROFILE DETAILS CARD
+            InkWell(
+              onTap: () => showEditProfileSheet(context),
+              borderRadius: BorderRadius.circular(18),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: (auth.currentUser?.isProfileComplete ?? false)
+                      ? Colors.white
+                      : const Color(0xFFFFFBEB),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: (auth.currentUser?.isProfileComplete ?? false)
+                        ? AppColors.cardBorder
+                        : const Color(0xFFFDE68A),
+                    width: 1.2,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: (auth.currentUser?.isProfileComplete ?? false)
+                            ? const Color(0xFFEDE9FE)
+                            : const Color(0xFFFEF3C7),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.manage_accounts_rounded,
+                        color: (auth.currentUser?.isProfileComplete ?? false)
+                            ? AppColors.primary
+                            : const Color(0xFFD97706),
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppStrings.editProfileTitle(isTamil),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            (auth.currentUser?.isProfileComplete ?? false)
+                                ? (isTamil
+                                    ? 'பெயர், மின்னஞ்சல் & வணிக விவரங்களை மாற்ற தட்டவும்'
+                                    : 'Tap to update your Name, Email or Business details')
+                                : (isTamil
+                                    ? 'முழு பெயர் & மின்னஞ்சல் இன்னும் நிரப்பப்படவில்லை — இப்போது சேர்க்கவும்'
+                                    : 'Missing Name or Email — complete before subscription'),
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: (auth.currentUser?.isProfileComplete ?? false)
+                                  ? AppColors.textSecondary
+                                  : const Color(0xFFB45309),
+                              fontWeight: (auth.currentUser?.isProfileComplete ?? false)
+                                  ? FontWeight.normal
+                                  : FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: (auth.currentUser?.isProfileComplete ?? false)
+                            ? const Color(0xFFEDE9FE)
+                            : const Color(0xFFD97706),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        (auth.currentUser?.isProfileComplete ?? false)
+                            ? (isTamil ? 'மாற்று' : 'Edit')
+                            : (isTamil ? 'நிரப்பு' : 'Fill'),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                          color: (auth.currentUser?.isProfileComplete ?? false)
+                              ? AppColors.primary
+                              : Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // SUBSCRIPTION & UPGRADE PLAN CARD
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: AppColors.heroCardGradient,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withOpacity(0.22),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.workspace_premium_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          auth.currentUser?.planName ?? PaymentConfig.planName,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          auth.currentUser?.subscriptionEnd != null
+                              ? (isTamil
+                                  ? '${auth.currentUser!.daysRemaining} நாட்கள் மீதம் • ${auth.currentUser!.subscriptionEnd} வரை'
+                                  : '${auth.currentUser!.daysRemaining} day(s) left • Valid till ${auth.currentUser!.subscriptionEnd}')
+                              : (isTamil
+                                  ? '₹${PaymentConfig.amountLabel}/மாதம் • எப்போது வேண்டுமானாலும் Upgrade செய்யலாம்'
+                                  : '₹${PaymentConfig.amountLabel}/month • Upgrade or extend anytime'),
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.9),
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const UpgradePlanScreen(
+                            isExpiredGate: false,
+                          ),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(
+                      isTamil ? 'Upgrade' : 'Upgrade',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12.5,
+                      ),
                     ),
                   ),
                 ],
@@ -446,56 +699,6 @@ class SettingsScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  // Custom App Logo Option
-                  ListTile(
-                    onTap: () => ThanvibizLogo.showChangeLogoModal(context, isTamil: isTamil),
-                    leading: Container(
-                      width: 54,
-                      height: 38,
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEDE9FE),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFDDD6FE)),
-                      ),
-                      child: Center(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: ThanvibizLogo.buildLogoImage(
-                            auth.currentUserLogo,
-                            size: 28,
-                            maxWidth: 46,
-                          ),
-                        ),
-                      ),
-                    ),
-                    title: Text(
-                      isTamil ? 'செயலி லோகோவை மாற்ற (Change App Logo)' : 'Change App Logo',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                    ),
-                    subtitle: Text(
-                      auth.hasCustomLogo
-                          ? (isTamil ? 'உங்கள் தனிப்பயன் லோகோ பயன்பாட்டில் உள்ளது' : 'Your custom logo is active on all screens')
-                          : (isTamil ? 'உங்கள் நிறுவன லோகோவை பதிவேற்ற தட்டவும்' : 'Upload your own logo for after-login screens'),
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                    ),
-                    trailing: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEDE9FE),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        isTamil ? 'மாற்று' : 'Change',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const Divider(color: Color(0xFFF3F0FC), height: 1),
                   ListTile(
                     leading: Container(
                       padding: const EdgeInsets.all(8),
@@ -582,7 +785,88 @@ class SettingsScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 36),
+            const SizedBox(height: 24),
+
+            // LEGAL & PRIVACY SECTION (Play Store Compliance)
+            Text(
+              isTamil ? 'சட்ட & தனியுரிமை விவரங்கள்' : 'LEGAL & PRIVACY',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary, letterSpacing: 0.8),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.cardBorder),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.02),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  ListTile(
+                    onTap: () => _showLegalDialog(
+                      context,
+                      title: isTamil ? 'தனியுரிமைக் கொள்கை (Privacy Policy)' : 'Privacy Policy',
+                      body: isTamil
+                          ? 'Thanvibiz Expense Tracker உங்கள் செலவு, வருமானம் மற்றும் வகை தரவுகளை பாதுகாப்பான HTTPS இணைப்பு வழியாக MySQL தரவுத்தளத்தில் சேமிக்கிறது.\n\n• கைரேகை & முக அடையாள பூட்டு உங்கள் சாதனத்தில் மட்டுமே செயல்படும்.\n• குரல் பதிவு மைக் பொத்தானை அழுத்தும்போது மட்டுமே இயங்கும்.\n• உங்கள் தரவை மூன்றாம் தரப்பினருக்கு விற்பனை செய்ய மாட்டோம்.\n• கணக்கு மற்றும் தரவை நிரந்தரமாக நீக்க support@ttbilling.in என்ற மின்னஞ்சலுக்கு தொடர்பு கொள்ளவும்.'
+                          : 'Thanvibiz Expense Tracker stores only the account, expense, income, and category entries you create over encrypted HTTPS connections.\n\n• Biometric unlock runs strictly on your device hardware; biometric data never leaves your phone.\n• Microphone access is used only when you tap the Voice Recorder button.\n• We never sell or share your financial data with advertisers.\n• To request permanent account and data deletion, email support@ttbilling.in from your registered email or mobile account.',
+                      isTamil: isTamil,
+                    ),
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFDCFCE7),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.privacy_tip_outlined, color: Color(0xFF16A34A), size: 20),
+                    ),
+                    title: Text(
+                      isTamil ? 'தனியுரிமைக் கொள்கை' : 'Privacy Policy',
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    ),
+                    subtitle: Text(
+                      isTamil ? 'தரவு பாதுகாப்பு & கணக்கு நீக்க விவரங்கள்' : 'Data safety & account deletion info',
+                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.textSecondary),
+                  ),
+                  const Divider(color: Color(0xFFF3F0FC), height: 1),
+                  ListTile(
+                    onTap: () => _showLegalDialog(
+                      context,
+                      title: isTamil ? 'விதிமுறைகள் (Terms & Conditions)' : 'Terms & Conditions',
+                      body: isTamil
+                          ? 'Thanvibiz Expense Tracker தனிநபர், பணியாளர் மற்றும் வணிக செலவு-வருமானங்களை கண்காணிக்கும் செயலியாகும்.\n\n• புதிய பயனர்களுக்கு 3 நாட்கள் இலவச சோதனை வழங்கப்படும்.\n• தொடர்ந்த முழு அணுகலுக்கு மாதாந்திர திட்டம் ₹200/மாதம்.\n• குரல் மூலம் பதிவான தொகை மற்றும் விவரங்களை சேமிக்கும் முன் சரிபார்ப்பது பயனரின் பொறுப்பாகும்.\n• ஆதரவுக்கு: support@ttbilling.in'
+                          : 'Thanvibiz Expense Tracker is a personal, employee, and business expense & income record-keeping application.\n\n• Eligible new users receive a 3-Day Free Trial.\n• Continued full access is available via the Monthly Plan (₹200/month).\n• Please review voice-parsed amounts and categories before saving.\n• For support or billing inquiries, contact support@ttbilling.in.',
+                      isTamil: isTamil,
+                    ),
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEDE9FE),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.description_outlined, color: AppColors.primary, size: 20),
+                    ),
+                    title: Text(
+                      isTamil ? 'விதிமுறைகள் & நிபந்தனைகள்' : 'Terms & Conditions',
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    ),
+                    subtitle: Text(
+                      isTamil ? 'சந்தா & சேவை விதிமுறைகள்' : 'Subscription & service terms',
+                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 32),
 
             // Logout Button
             OutlinedButton.icon(

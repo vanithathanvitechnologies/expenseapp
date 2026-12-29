@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Thanvibiz Expense Tracker</title>
+  <meta name="description" content="Privacy Policy for Thanvibiz Expense Tracker mobile, web, and desktop application. Learn what data we collect, how device permissions are used, and how to delete your account." />
+  <link rel="icon" type="image/png" href="assets/app_icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #6C5CE7;
+      --primary-dark: #5443D6;
+      --accent: #16A34A;
+      --bg: #F8F7FD;
+      --bg-lilac: #F1EDFF;
+      --surface: #FFFFFF;
+      --surface-muted: #F4F1FC;
+      --border: #E8E2F8;
+      --border-strong: #D6CCF5;
+      --ink: #18153E;
+      --ink-secondary: #585D78;
+      --ink-muted: #8B90A8;
+      --shadow-xs: 0 2px 8px rgba(24, 21, 62, 0.04);
+      --shadow-sm: 0 12px 32px rgba(108, 92, 231, 0.08);
+      --max-w: 1120px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(860px 420px at 10% -4%, rgba(124, 58, 237, 0.12), transparent 60%),
+        radial-gradient(680px 380px at 92% 2%, rgba(6, 182, 212, 0.09), transparent 55%),
+        linear-gradient(180deg, #EFEAFF 0%, #F8F7FD 26%, #FFFFFF 100%);
+      color: var(--ink);
+      line-height: 1.72;
+      min-height: 100vh;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 74px;
+      gap: 16px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none !important;
+    }
+
+    .brand-logo-img {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--primary);
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      background: var(--bg-lilac);
+      color: var(--primary-dark);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none !important;
+      transition: background 0.2s ease;
+    }
+
+    .btn-back:hover {
+      background: #E4DBFF;
+    }
+
+    /* Header Banner */
+    .doc-hero {
+      padding: 46px 0 32px;
+    }
+
+    .doc-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .doc-hero h1 {
+      font-size: clamp(2rem, 3.6vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    /* Main Layout */
+    .doc-layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+      padding-bottom: 76px;
+    }
+
+    .toc-card {
+      position: sticky;
+      top: 96px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .toc-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toc-list a {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      padding: 5px 10px;
+      border-radius: 10px;
+      transition: all 0.18s ease;
+      text-decoration: none;
+    }
+
+    .toc-list a:hover {
+      background: var(--bg-lilac);
+      color: var(--primary-dark);
+    }
+
+    .doc-content {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 40px 42px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .doc-section {
+      scroll-margin-top: 96px;
+      padding-bottom: 28px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--surface-muted);
+    }
+
+    .doc-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .doc-section h2 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--bg-lilac);
+      color: var(--primary-dark);
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .doc-section h3 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 16px 0 8px;
+    }
+
+    .doc-section p {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      margin-bottom: 12px;
+    }
+
+    .doc-section ul {
+      margin: 8px 0 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--ink-secondary);
+      font-size: 14.8px;
+    }
+
+    .doc-section li strong {
+      color: var(--ink);
+    }
+
+    .callout {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin: 16px 0;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+
+    .callout.green {
+      background: #F0FDF4;
+      border-color: #BBF7D0;
+      border-left-color: var(--accent);
+    }
+
+    .perm-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 18px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .perm-table th,
+    .perm-table td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .perm-table th {
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .perm-table td {
+      color: var(--ink-secondary);
+    }
+
+    .perm-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .code-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      color: var(--primary-dark);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    /* Footer */
+    footer {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    @media (max-width: 900px) {
+      .doc-layout {
+        grid-template-columns: 1fr;
+      }
+      .toc-card {
+        position: static;
+      }
+      .doc-content {
+        padding: 28px 22px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .container {
+        padding: 0 16px;
+      }
+      .brand-logo-img {
+        height: 32px;
+      }
+      .nav-links {
+        gap: 12px;
+      }
+      .perm-table th,
+      .perm-table td {
+        padding: 10px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-link" aria-label="Thanvibiz Expense Tracker Home">
+        <img src="assets/thanvibiz_expense_tracker_logo.png" alt="Thanvibiz Expense Tracker" class="brand-logo-img" />
+      </a>
+
+      <nav class="nav-links" aria-label="Legal navigation">
+        <a href="privacy-policy.html" class="active">Privacy Policy</a>
+        <a href="terms-and-conditions.html">Terms &amp; Conditions</a>
+        <a href="index.html" class="btn-back">← Back to Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="doc-hero">
+      <div class="doc-eyebrow">Legal &amp; Data Safety</div>
+      <h1>Privacy Policy</h1>
+      <div class="doc-meta">
+        <span>Application: <strong>Thanvibiz Expense Tracker</strong></span>
+        <span>Effective Date: <strong>14 December 2026</strong></span>
+        <span>Last Updated: <strong>14 December 2026</strong></span>
+      </div>
+    </section>
+
+    <div class="doc-layout">
+      <aside class="toc-card" aria-label="Table of contents">
+        <div class="toc-title">On This Page</div>
+        <ul class="toc-list">
+          <li><a href="#overview">1. Overview</a></li>
+          <li><a href="#data-collected">2. Information We Collect</a></li>
+          <li><a href="#permissions">3. Device Permissions</a></li>
+          <li><a href="#how-we-use">4. How We Use Your Data</a></li>
+          <li><a href="#payments">5. Payments &amp; Razorpay</a></li>
+          <li><a href="#storage-security">6. Data Storage &amp; Security</a></li>
+          <li><a href="#sharing">7. Data Sharing &amp; Third Parties</a></li>
+          <li><a href="#retention-deletion">8. Account &amp; Data Deletion</a></li>
+          <li><a href="#children">9. Children's Privacy</a></li>
+          <li><a href="#changes">10. Policy Updates</a></li>
+          <li><a href="#contact">11. Contact Us</a></li>
+        </ul>
+      </aside>
+
+      <article class="doc-content">
+        <section class="doc-section" id="overview">
+          <h2><span class="sec-num">1</span> Overview</h2>
+          <p>
+            Welcome to <strong>Thanvibiz Expense Tracker</strong> ("we", "our", or "us"). We respect your privacy and are committed to protecting your personal and financial tracking information. This Privacy Policy explains how we collect, use, store, and safeguard information when you use the Thanvibiz Expense Tracker Android app, Web app, Windows desktop app, or related websites (collectively, the "Service").
+          </p>
+          <p>
+            By installing, accessing, or creating an account on Thanvibiz Expense Tracker, you agree to the practices described in this Privacy Policy.
+          </p>
+        </section>
+
+        <section class="doc-section" id="data-collected">
+          <h2><span class="sec-num">2</span> Information We Collect</h2>
+          <p>We collect only the information necessary to provide expense tracking, voice logging, analytics, cloud synchronization, and subscription access:</p>
+          <ul>
+            <li><strong>Account &amp; Profile Details:</strong> Your full name, 10-digit mobile number (used for OTP verification and login), email address, optional business or shop name, and optional custom logo image uploaded by you.</li>
+            <li><strong>Financial Tracking Records You Enter:</strong> Expense entries (title, amount in INR ₹, category, date, payment mode such as Cash/UPI/Card, optional notes), income entries (income source, amount, date, payment mode, notes), and custom categories with monthly budget limits.</li>
+            <li><strong>Voice-to-Expense Input:</strong> When you tap the microphone to log an expense in English or Tamil, speech recognition converts your spoken phrase into text so our NLP engine can extract the title, amount, category, and payment method. The parsed text transcript may be saved alongside the transaction to display your voice-entry history.</li>
+            <li><strong>App Preferences &amp; Session Data:</strong> Preferred app language (English or Tamil), biometric unlock toggle state, currency preference, and local login session tokens stored on your device via <span class="code-pill">SharedPreferences</span>.</li>
+            <li><strong>Subscription &amp; Payment Metadata:</strong> Subscription start/expiry dates, plan status (3-Day Free Trial or Monthly Plan), and payment reference/order IDs returned by Razorpay for verification.</li>
+          </ul>
+          <div class="callout green">
+            <strong>What We Never Collect:</strong> We do <strong>not</strong> read your SMS inbox, contacts, call logs, GPS location, or bank credentials. We never store your raw fingerprint/face biometric data, UPI PIN, debit/credit card number, or CVV.
+          </div>
+        </section>
+
+        <section class="doc-section" id="permissions">
+          <h2><span class="sec-num">3</span> Device Permissions Explained</h2>
+          <p>On Android devices, Thanvibiz Expense Tracker requests only the permissions needed for features you choose to use:</p>
+          <table class="perm-table">
+            <thead>
+              <tr>
+                <th>Permission</th>
+                <th>Purpose in App</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="code-pill">INTERNET</span></td>
+                <td>Required to sync your expenses, incomes, categories, and subscription status with our secure cloud backend and process OTP login.</td>
+              </tr>
+              <tr>
+                <td><span class="code-pill">RECORD_AUDIO</span> &amp; <span class="code-pill">MODIFY_AUDIO_SETTINGS</span></td>
+                <td>Used strictly when you tap the Voice Expense Recorder microphone button to speak expenses in English or Tamil. We never record audio in the background.</td>
+              </tr>
+              <tr>
+                <td><span class="code-pill">USE_BIOMETRIC</span> &amp; <span class="code-pill">USE_FINGERPRINT</span></td>
+                <td>Enables optional Thumbprint &amp; Face ID app unlock using your device's built-in secure biometric hardware. Biometric templates never leave your device.</td>
+              </tr>
+              <tr>
+                <td><span class="code-pill">BLUETOOTH_CONNECT</span></td>
+                <td>Allows the speech-to-text microphone engine to work smoothly if you speak through a connected Bluetooth headset or earbuds.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="doc-section" id="how-we-use">
+          <h2><span class="sec-num">4</span> How We Use Your Data</h2>
+          <ul>
+            <li>Authenticate your account via Mobile OTP or Email/Password and maintain your active session.</li>
+            <li>Sync and display your expenses, incomes, custom categories, monthly budgets, and visual cash-flow reports across your devices.</li>
+            <li>Parse English and Tamil voice phrases into structured expense records.</li>
+            <li>Manage your 3-Day Free Trial and ₹200/month subscription validity and verify payment signatures.</li>
+            <li>Display your uploaded business/shop logo across your in-app screens if you enable custom branding.</li>
+            <li>Provide customer support, fix bugs, prevent unauthorized access, and comply with applicable Indian legal obligations.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="payments">
+          <h2><span class="sec-num">5</span> Payments &amp; Razorpay Checkout</h2>
+          <p>
+            Subscription payments (₹200/month) are processed securely by <strong>Razorpay Software Private Limited</strong> (PCI-DSS compliant payment gateway) supporting UPI/GPay, PhonePe, Paytm, Cards, and NetBanking.
+          </p>
+          <p>
+            When you initiate a payment, your name, email address, and mobile number are shared with Razorpay to pre-fill checkout and generate a verified order. All sensitive financial instrument details are handled exclusively by Razorpay under <a href="https://razorpay.com/privacy/" target="_blank" rel="noopener noreferrer">Razorpay's Privacy Policy</a>. We store only the verified payment ID, order ID, plan amount, and subscription validity dates.
+          </p>
+        </section>
+
+        <section class="doc-section" id="storage-security">
+          <h2><span class="sec-num">6</span> Data Storage &amp; Security</h2>
+          <p>
+            Your account and transaction records are transmitted over encrypted HTTPS (TLS) connections and stored on our secure MySQL cloud server. Passwords are stored using secure one-way cryptographic hashing, and API payment verification uses HMAC signature checks.
+          </p>
+          <p>
+            While we implement industry-standard administrative, technical, and physical safeguards to protect your data, no electronic transmission or storage method is 100% immune to risk. You are encouraged to enable Biometric Unlock and keep your device locked with a PIN or passcode.
+          </p>
+        </section>
+
+        <section class="doc-section" id="sharing">
+          <h2><span class="sec-num">7</span> Data Sharing &amp; Third Parties</h2>
+          <p><strong>We do not sell, rent, or trade your personal or financial data to advertisers or data brokers.</strong> Data is shared only in these limited cases:</p>
+          <ul>
+            <li><strong>Payment Processing:</strong> Razorpay (for processing subscription payments and verifying transaction signatures).</li>
+            <li><strong>Speech Recognition Service:</strong> Your device's native OS speech-to-text service (e.g., Google Speech Services on Android) processes spoken audio into text when you use the Voice Recorder.</li>
+            <li><strong>Legal Compliance:</strong> When required by applicable Indian law, court order, or valid government authority.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="retention-deletion">
+          <h2><span class="sec-num">8</span> Data Retention, Your Rights &amp; Account Deletion</h2>
+          <p>
+            We retain your account and transaction data for as long as your account remains active so you can access historical reports anytime. You can edit or delete individual expense, income, and category records directly inside the app at any time.
+          </p>
+          <div class="callout" id="delete-account">
+            <strong>How to Request Full Account &amp; Data Deletion:</strong><br />
+            To permanently delete your Thanvibiz Expense Tracker account and all associated expenses, incomes, categories, voice logs, and profile data, email us at <a href="mailto:support@ttbilling.in?subject=Account%20Deletion%20Request%20-%20Thanvibiz%20Expense%20Tracker"><strong>support@ttbilling.in</strong></a> from your registered email address (or include your registered 10-digit mobile number) with the subject <em>"Account Deletion Request"</em>.
+            <br /><br />
+            We will verify ownership and permanently delete your personal and financial tracking data within <strong>7 business days</strong>. Minimal payment invoice/transaction reference logs may be retained only where legally required for tax or statutory accounting compliance.
+          </div>
+          <p>
+            Under applicable Indian data protection laws (including the Digital Personal Data Protection Act, 2023), you have the right to access, correct, update, or request deletion of your personal data, and to withdraw consent for optional permissions (such as Microphone or Biometrics) at any time via your device settings.
+          </p>
+        </section>
+
+        <section class="doc-section" id="children">
+          <h2><span class="sec-num">9</span> Children's Privacy</h2>
+          <p>
+            Thanvibiz Expense Tracker is intended for personal and business financial tracking by individuals aged 18 and above (or minors acting with parental/guardian consent). We do not knowingly collect personal data from children under 13 years of age. If you believe a child has provided personal data to us, please contact us immediately so we can delete it.
+          </p>
+        </section>
+
+        <section class="doc-section" id="changes">
+          <h2><span class="sec-num">10</span> Changes to This Privacy Policy</h2>
+          <p>
+            We may update this Privacy Policy periodically to reflect new app features, security improvements, or regulatory changes. Any updates will be posted on this page with an updated "Last Updated" date. Continued use of the app after changes take effect signifies your acceptance of the revised policy.
+          </p>
+        </section>
+
+        <section class="doc-section" id="contact">
+          <h2><span class="sec-num">11</span> Contact Us &amp; Grievance Support</h2>
+          <p>If you have any questions, privacy concerns, or data deletion requests, please reach out to us:</p>
+          <ul>
+            <li><strong>App / Service Name:</strong> Thanvibiz Expense Tracker</li>
+            <li><strong>Support &amp; Privacy Email:</strong> <a href="mailto:support@ttbilling.in">support@ttbilling.in</a></li>
+            <li><strong>Jurisdiction:</strong> Tamil Nadu, India</li>
+          </ul>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 Thanvibiz Expense Tracker. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms-and-conditions.html">Terms &amp; Conditions</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -38,8 +38,8 @@ function ensureSubscriptionSchema(PDO $pdo) {
         $cols = $pdo->query("SHOW COLUMNS FROM `users` LIKE 'subscription_end'")->fetchAll();
         if (empty($cols)) {
             $pdo->exec("ALTER TABLE `users`
-                ADD COLUMN `plan_name` VARCHAR(50) DEFAULT 'Monthly Plan',
-                ADD COLUMN `plan_amount` DECIMAL(10, 2) DEFAULT 100.00,
+                ADD COLUMN `plan_name` VARCHAR(50) DEFAULT '1 Month Plan (₹200/mo)',
+                ADD COLUMN `plan_amount` DECIMAL(10, 2) DEFAULT 200.00,
                 ADD COLUMN `plan_months` INT DEFAULT 1,
                 ADD COLUMN `subscription_start` DATE NULL,
                 ADD COLUMN `subscription_end` DATE NULL,
@@ -47,7 +47,7 @@ function ensureSubscriptionSchema(PDO $pdo) {
             $pdo->exec("UPDATE `users` SET
                 `subscription_start` = CURDATE(),
                 `subscription_end` = DATE_ADD(CURDATE(), INTERVAL 1 MONTH),
-                `plan_amount` = 100.00,
+                `plan_amount` = 200.00,
                 `plan_months` = 1,
                 `is_active` = 1
                 WHERE `subscription_end` IS NULL");

@@ -31,7 +31,7 @@ if ($method === 'GET' && ($action === 'users' || $action === '')) {
         $isExpired = ((int)$u['is_active'] === 0) || ($u['subscription_end'] !== null && $days < 0);
         $u['is_expired'] = $isExpired;
         $u['days_remaining'] = $days;
-        $u['plan_amount'] = (float)($u['plan_amount'] ?? 100.00);
+        $u['plan_amount'] = (float)($u['plan_amount'] ?? 200.00);
         $u['plan_months'] = (int)($u['plan_months'] ?? 1);
         $totalRevenue += $u['plan_amount'];
 
@@ -48,22 +48,22 @@ if ($method === 'GET' && ($action === 'users' || $action === '')) {
             'active_users' => $activeUsers,
             'expired_users' => $expiredUsers,
             'total_revenue' => $totalRevenue,
-            'plan_rate_per_month' => 100
+            'plan_rate_per_month' => 200
         ],
         'users' => $users
     ], 'Users loaded successfully');
 }
 
 if ($method === 'POST') {
-    // 1. Add User with ₹100/month Subscription Plan
+    // 1. Add User with ₹200/month Subscription Plan
     if ($action === 'add_user') {
         $name = trim($input['name'] ?? '');
         $email = trim($input['email'] ?? '');
         $phone = trim($input['phone'] ?? '');
         $password = trim($input['password'] ?? '');
         $months = max(1, (int)($input['plan_months'] ?? 1));
-        $planAmount = $months * 100.00;
-        $planName = $months === 1 ? 'Monthly Plan (₹100/mo)' : "{$months} Months Plan (₹{$planAmount})";
+        $planAmount = $months * 200.00;
+        $planName = $months === 1 ? '1 Month Plan (₹200/mo)' : "{$months} Months Plan (₹{$planAmount})";
 
         $startDate = !empty($input['subscription_start']) ? $input['subscription_start'] : date('Y-m-d');
         $endDate = !empty($input['subscription_end'])
@@ -95,12 +95,12 @@ if ($method === 'POST') {
         sendResponse(true, $stmt->fetch(), "User created with ₹{$planAmount} ({$months} Month) subscription plan");
     }
 
-    // 2. Reactivate / Renew User Subscription Plan (₹100/month)
+    // 2. Reactivate / Renew User Subscription Plan (₹200/month)
     if ($action === 'reactivate') {
         $userId = (int)($input['user_id'] ?? 0);
         $months = max(1, (int)($input['plan_months'] ?? 1));
-        $planAmount = $months * 100.00;
-        $planName = $months === 1 ? 'Monthly Plan (₹100/mo)' : "{$months} Months Plan (₹{$planAmount})";
+        $planAmount = $months * 200.00;
+        $planName = $months === 1 ? '1 Month Plan (₹200/mo)' : "{$months} Months Plan (₹{$planAmount})";
 
         if ($userId <= 0) {
             sendResponse(false, [], 'Valid user_id is required', 400);

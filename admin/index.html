@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thanvibiz Expense Tracker — Admin Portal (₹100/Month Subscription)</title>
+  <title>Thanvibiz Expense Tracker — Admin Portal (₹200/Month Subscription)</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -28,6 +28,12 @@
       margin: 0;
       padding: 0;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     body {
@@ -248,28 +254,31 @@
 
     /* MAIN CONTAINER */
     .container {
-      max-width: 1280px;
-      margin: 28px auto;
-      padding: 0 24px 60px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 20px 60px;
     }
 
     /* STATS GRID */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 18px;
-      margin-bottom: 28px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
     }
 
     .stat-card {
       background: var(--card);
-      border-radius: 22px;
-      padding: 22px;
+      border-radius: 20px;
+      padding: 20px;
       border: 1px solid var(--border);
       box-shadow: 0 8px 24px rgba(108, 92, 231, 0.05);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
     }
 
     .stat-label {
@@ -283,6 +292,7 @@
       font-size: 28px;
       font-weight: 800;
       color: var(--text-primary);
+      line-height: 1.1;
     }
 
     .stat-sub {
@@ -292,50 +302,59 @@
     }
 
     .stat-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
+      font-size: 22px;
+      flex-shrink: 0;
     }
 
     /* MAIN LAYOUT GRID */
     .main-grid {
       display: grid;
-      grid-template-columns: 370px 1fr;
-      gap: 24px;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 20px;
       align-items: start;
-    }
-
-    @media (max-width: 980px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
+      width: 100%;
     }
 
     .panel-card {
       background: var(--card);
-      border-radius: 24px;
-      padding: 24px;
+      border-radius: 22px;
+      padding: 22px;
       border: 1px solid var(--border);
       box-shadow: 0 10px 30px rgba(108, 92, 231, 0.06);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .panel-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
       gap: 12px;
+    }
+
+    .panel-header > div {
+      min-width: 0;
+      flex: 1 1 220px;
     }
 
     .panel-title {
       font-size: 18px;
       font-weight: 800;
       color: var(--text-primary);
+    }
+
+    .date-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
     .price-banner {
@@ -347,17 +366,38 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
     }
 
     .price-tag {
       font-size: 22px;
       font-weight: 800;
       color: var(--primary);
+      white-space: nowrap;
     }
 
     /* TABLE */
     .table-Responsive {
+      width: 100%;
+      max-width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 14px;
+      border: 1px solid #F1EFFB;
+    }
+
+    .table-Responsive::-webkit-scrollbar {
+      height: 7px;
+    }
+
+    .table-Responsive::-webkit-scrollbar-track {
+      background: #F4F2FC;
+      border-radius: 999px;
+    }
+
+    .table-Responsive::-webkit-scrollbar-thumb {
+      background: #C4B5FD;
+      border-radius: 999px;
     }
 
     table {
@@ -367,54 +407,74 @@
 
     th {
       text-align: left;
-      padding: 13px 14px;
+      padding: 12px 12px;
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.6px;
       color: var(--text-secondary);
       border-bottom: 1.5px solid var(--border);
       background: #F9F8FE;
+      white-space: nowrap;
     }
 
     td {
-      padding: 15px 14px;
+      padding: 13px 12px;
       border-bottom: 1px solid #F1EFFB;
-      font-size: 13.5px;
+      font-size: 13px;
       vertical-align: middle;
+      word-break: break-word;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
     }
 
     tr:hover td {
-      background: #FBFaff;
+      background: #FBFAFF;
     }
 
     .user-cell {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 165px;
     }
 
     .avatar {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background: linear-gradient(135deg, #6C5CE7, #8B5CF6);
       color: #fff;
       font-weight: 800;
-      font-size: 15px;
+      font-size: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
 
+    .actions-cell {
+      text-align: right;
+    }
+
+    .action-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
+      line-height: 1.25;
     }
 
     .badge-active {
@@ -429,14 +489,14 @@
 
     .filter-bar {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       flex-wrap: wrap;
       margin-bottom: 16px;
     }
 
     .chip {
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -445,6 +505,7 @@
       background: #fff;
       color: var(--text-secondary);
       transition: all 0.2s;
+      white-space: nowrap;
     }
 
     .chip.active {
@@ -466,6 +527,7 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
       display: none;
       z-index: 2000;
+      max-width: calc(100vw - 32px);
     }
 
     /* MODAL */
@@ -478,17 +540,236 @@
       align-items: center;
       justify-content: center;
       z-index: 1500;
-      padding: 20px;
+      padding: 16px;
     }
 
     .modal-box {
       background: #fff;
-      border-radius: 24px;
+      border-radius: 22px;
       width: 100%;
-      max-width: 440px;
-      padding: 26px;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
       border: 1px solid var(--border);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    .payment-details-grid {
+      display: grid;
+      grid-template-columns: 145px minmax(0, 1fr);
+      gap: 6px 12px;
+      word-break: break-word;
+    }
+
+    /* TABLET & SMALL LAPTOP (<= 1140px) */
+    @media (max-width: 1140px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* MOBILE RESPONSIVE (<= 768px) */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 12px 14px;
+        gap: 10px;
+      }
+      .nav-brand {
+        width: 100%;
+      }
+      .nav-logo-box {
+        width: 38px;
+        height: 38px;
+        font-size: 17px;
+      }
+      .nav-actions {
+        width: 100%;
+        gap: 8px;
+      }
+      .nav-actions .btn,
+      .nav-actions .plan-pill {
+        font-size: 11.5px;
+        padding: 6px 10px;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .container {
+        margin: 14px auto;
+        padding: 0 12px 48px;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .stat-card {
+        padding: 14px;
+        border-radius: 16px;
+      }
+      .stat-value {
+        font-size: 22px;
+      }
+      .stat-label {
+        font-size: 11.5px;
+      }
+      .stat-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+        border-radius: 12px;
+      }
+      .panel-card {
+        padding: 16px;
+        border-radius: 18px;
+      }
+      .panel-title {
+        font-size: 16px;
+      }
+      #searchInput {
+        max-width: 100% !important;
+        width: 100%;
+      }
+      .filter-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+      .filter-bar::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* Mobile Card View for Users Table (Eliminates Horizontal Scrolling) */
+      .table-Responsive {
+        overflow-x: visible;
+        border: none;
+        border-radius: 0;
+      }
+      .table-Responsive table,
+      .table-Responsive thead,
+      .table-Responsive tbody,
+      .table-Responsive th,
+      .table-Responsive td,
+      .table-Responsive tr {
+        display: block;
+        width: 100%;
+      }
+      .table-Responsive thead {
+        display: none;
+      }
+      .table-Responsive tbody tr {
+        background: #FFFFFF;
+        border: 1.5px solid var(--border);
+        border-radius: 16px;
+        padding: 14px;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 14px rgba(108, 92, 231, 0.05);
+      }
+      .table-Responsive tbody tr:hover td {
+        background: transparent;
+      }
+      .table-Responsive tbody td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px dashed #ECE7FA;
+        text-align: right;
+      }
+      .table-Responsive tbody td[colspan] {
+        display: block;
+        text-align: center;
+        border-bottom: none;
+        padding: 24px 10px;
+      }
+      .table-Responsive tbody td[colspan]::before {
+        display: none;
+      }
+      .table-Responsive tbody td::before {
+        content: attr(data-label);
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--text-secondary);
+        text-align: left;
+        flex-shrink: 0;
+        padding-top: 2px;
+      }
+      .table-Responsive tbody td:first-child {
+        display: block;
+        text-align: left;
+        padding-top: 0;
+        padding-bottom: 10px;
+      }
+      .table-Responsive tbody td:first-child::before {
+        display: none;
+      }
+      .table-Responsive tbody td:last-child {
+        display: block;
+        border-bottom: none;
+        padding-top: 10px;
+        padding-bottom: 0;
+        text-align: left;
+      }
+      .table-Responsive tbody td:last-child::before {
+        display: none;
+      }
+      .table-Responsive tbody td[data-label="Payment"] {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: left;
+        gap: 6px;
+      }
+      .table-Responsive tbody td > div {
+        max-width: 100%;
+      }
+      .user-cell {
+        min-width: 0;
+      }
+      .action-group {
+        display: flex;
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .action-group .btn {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+      .modal-box {
+        padding: 18px;
+        border-radius: 18px;
+      }
+      .payment-details-grid {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .toast {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        text-align: center;
+      }
+      .login-card {
+        padding: 26px 20px;
+        border-radius: 22px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .date-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -500,7 +781,7 @@
       <div class="brand-emblem">T</div>
       <div class="brand-title">Thanvibiz</div>
       <div class="brand-badge">EXPENSE TRACKER • ADMIN</div>
-      <p class="login-sub">User & Subscription Management Portal (₹100 / Month Plan)</p>
+      <p class="login-sub">User & Subscription Management Portal (₹200 / Month Plan)</p>
 
       <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
         <div class="form-group">
@@ -534,10 +815,11 @@
     </div>
 
     <div class="nav-actions">
-      <span class="plan-pill">💳 Standard Plan: ₹100 / Month</span>
+      <span class="plan-pill">💳 Standard Plan: ₹200 / Month</span>
       <button class="btn btn-outline btn-sm" onclick="openUpiConfigModal()" id="upiNavBtn">🏦 Thanvi UPI: thanvitechnologies7@okhdfcbank</button>
-      <button class="btn btn-outline btn-sm" onclick="openApiConfigModal()">⚙️ Server URL</button>
-      <button class="btn btn-primary btn-sm" onclick="loadUsers()">🔄 Refresh</button>
+<!--      <button class="btn btn-outline btn-sm" onclick="openApiConfigModal()">⚙️ Server URL</button>-->
+<!--      <button class="btn btn-primary btn-sm" onclick="loadUsers()">🔄 Refresh</button>-->
+<!--     -->
       <button class="btn btn-danger btn-sm" onclick="logoutAdmin()">Logout</button>
     </div>
   </header>
@@ -597,7 +879,7 @@
         <div>
           <div class="stat-label">Subscription Revenue</div>
           <div class="stat-value" id="statRevenue">₹0</div>
-          <div class="stat-sub" style="color:#0284C7;">@ ₹100 / Month per user</div>
+          <div class="stat-sub" style="color:#0284C7;">@ ₹200 / Month per user</div>
         </div>
         <div class="stat-icon" style="background:#E0F2FE; color:#0284C7;">₹</div>
       </div>
@@ -605,7 +887,7 @@
 
     <!-- MAIN 2-COLUMN SECTION: ADD USER + USER LIST -->
     <div class="main-grid">
-      <!-- LEFT: CREATE USER WITH ₹100/MONTH PLAN -->
+      <!-- LEFT: CREATE USER WITH ₹200/MONTH PLAN -->
       <div class="panel-card">
         <div class="panel-header">
           <div class="panel-title">➕ Add New User</div>
@@ -616,7 +898,7 @@
             <div style="font-size:12px; font-weight:700; color:var(--text-primary);">Subscription Plan</div>
             <div style="font-size:11px; color:var(--text-secondary);">Auto-blocks login after expiry</div>
           </div>
-          <div class="price-tag" id="calculatedPriceTag">₹100<span style="font-size:12px; font-weight:600;">/mo</span></div>
+          <div class="price-tag" id="calculatedPriceTag">₹200<span style="font-size:12px; font-weight:600;">/mo</span></div>
         </div>
 
         <form id="addUserForm" onsubmit="handleCreateUser(event)">
@@ -641,17 +923,17 @@
           </div>
 
           <div class="form-group">
-            <label>Subscription Plan Duration (₹100 / Month) *</label>
+            <label>Subscription Plan Duration (₹200 / Month) *</label>
             <select id="newUserMonths" class="form-control" onchange="updateCalculatedPlan()">
-              <option value="1" selected>1 Month Plan — ₹100 (30 Days)</option>
-              <option value="2">2 Months Plan — ₹200 (60 Days)</option>
-              <option value="3">3 Months Plan — ₹300 (90 Days)</option>
-              <option value="6">6 Months Plan — ₹600 (180 Days)</option>
-              <option value="12">12 Months Plan — ₹1,200 (1 Year)</option>
+              <option value="1" selected>1 Month Plan — ₹200 (30 Days)</option>
+              <option value="2">2 Months Plan — ₹400 (60 Days)</option>
+              <option value="3">3 Months Plan — ₹600 (90 Days)</option>
+              <option value="6">6 Months Plan — ₹1,200 (180 Days)</option>
+              <option value="12">12 Months Plan — ₹2,400 (1 Year)</option>
             </select>
           </div>
 
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="date-grid">
             <div class="form-group">
               <label>Plan Start Date</label>
               <input type="date" id="newUserStart" class="form-control" onchange="updateCalculatedEndDate()" required />
@@ -667,7 +949,7 @@
           </div>
 
           <button type="submit" class="btn btn-primary" style="width:100%;">
-            Create User & Activate ₹100/Mo Plan
+            Create User & Activate ₹200/Mo Plan
           </button>
         </form>
       </div>
@@ -703,7 +985,7 @@
             <thead>
               <tr>
                 <th>User</th>
-                <th>Plan (₹100/Mo)</th>
+                <th>Plan (₹200/Mo)</th>
                 <th>Validity Period</th>
                 <th>UPI Payment Details</th>
                 <th>Login Status</th>
@@ -731,13 +1013,13 @@
       <input type="hidden" id="reactivateUserId" />
 
       <div class="form-group">
-        <label>Select Renewal Plan (₹100 / Month)</label>
+        <label>Select Renewal Plan (₹200 / Month)</label>
         <select id="reactivateMonths" class="form-control">
-          <option value="1" selected>1 Month Renewal — ₹100</option>
-          <option value="2">2 Months Renewal — ₹200</option>
-          <option value="3">3 Months Renewal — ₹300</option>
-          <option value="6">6 Months Renewal — ₹600</option>
-          <option value="12">12 Months Renewal — ₹1,200</option>
+          <option value="1" selected>1 Month Renewal — ₹200</option>
+          <option value="2">2 Months Renewal — ₹400</option>
+          <option value="3">3 Months Renewal — ₹600</option>
+          <option value="6">6 Months Renewal — ₹1,200</option>
+          <option value="12">12 Months Renewal — ₹2,400</option>
         </select>
       </div>
 
@@ -767,13 +1049,13 @@
       </div>
 
       <div class="form-group">
-        <label>Subscription Duration to Activate (₹100 / Month)</label>
+        <label>Subscription Duration to Activate (₹200 / Month)</label>
         <select id="verifyPaymentMonths" class="form-control">
-          <option value="1">1 Month Plan — ₹100</option>
-          <option value="2">2 Months Plan — ₹200</option>
-          <option value="3">3 Months Plan — ₹300</option>
-          <option value="6">6 Months Plan — ₹600</option>
-          <option value="12">12 Months Plan — ₹1,200</option>
+          <option value="1">1 Month Plan — ₹200</option>
+          <option value="2">2 Months Plan — ₹400</option>
+          <option value="3">3 Months Plan — ₹600</option>
+          <option value="6">6 Months Plan — ₹1,200</option>
+          <option value="12">12 Months Plan — ₹2,400</option>
         </select>
       </div>
 
@@ -794,7 +1076,7 @@
       </p>
       <div class="form-group">
         <label>API Base URL</label>
-        <input type="text" id="apiBaseUrlInput" class="form-control" placeholder="https://ttbilling.in/expenseapp/backend_api" />
+        <input type="text" id="apiBaseUrlInput" class="form-control" placeholder="https://thanvibiz.app/expense/backend_api" />
       </div>
       <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
         <button class="btn btn-outline btn-sm" onclick="closeApiConfigModal()">Cancel</button>
@@ -808,7 +1090,7 @@
     <div class="modal-box">
       <h3 style="font-size:18px; font-weight:800; margin-bottom:6px;">🏦 Official UPI Settings (Thanvi Technologies)</h3>
       <p style="font-size:12px; color:var(--text-secondary); margin-bottom:16px;">
-        Expired users in the mobile/web app will scan & pay ₹100/month to this UPI ID.
+        Expired users in the mobile/web app will scan & pay ₹200/month to this UPI ID.
       </p>
       <div class="form-group">
         <label>Official UPI ID *</label>
@@ -829,8 +1111,13 @@
 
   <script>
     // Determine default API Base URL
-    const defaultRemoteApi = 'https://ttbilling.in/expenseapp/backend_api';
-    let apiBaseUrl = localStorage.getItem('thanvibiz_admin_api_url') || defaultRemoteApi;
+    const defaultRemoteApi = 'https://thanvibiz.app/expense/backend_api';
+    let savedAdminApi = localStorage.getItem('thanvibiz_admin_api_url');
+    if (savedAdminApi && savedAdminApi.includes('ttbilling.in/expenseapp/backend_api')) {
+      savedAdminApi = defaultRemoteApi;
+      localStorage.setItem('thanvibiz_admin_api_url', defaultRemoteApi);
+    }
+    let apiBaseUrl = savedAdminApi || defaultRemoteApi;
 
     // If opened directly from backend_api/admin.php on a server, use current directory
     if (window.location.protocol.startsWith('http') && window.location.pathname.includes('/backend_api')) {
@@ -890,7 +1177,7 @@
     }
 
     // Cloud Registry Helper: Uses existing live MySQL endpoints (expenses.php?user_id=1)
-    // on https://ttbilling.in/expenseapp/backend_api if admin_api.php is not yet uploaded to cPanel
+    // on https://thanvibiz.app/expense/backend_api if admin_api.php is not yet uploaded to cPanel
     async function getCloudRegistryUserId() {
       return 1;
     }
@@ -987,8 +1274,8 @@
           email: 'demo@expense.com',
           phone: '9876543210',
           password: 'password123',
-          plan_name: 'Monthly Plan (₹100/mo)',
-          plan_amount: 100,
+          plan_name: 'Monthly Plan (₹200/mo)',
+          plan_amount: 200,
           plan_months: 1,
           subscription_start: today,
           subscription_end: nextMonth,
@@ -1012,7 +1299,7 @@
 
     function updateCalculatedPlan() {
       const months = parseInt(document.getElementById('newUserMonths').value || '1', 10);
-      const total = months * 100;
+      const total = months * 200;
       document.getElementById('calculatedPriceTag').innerHTML = `₹${total}<span style="font-size:12px; font-weight:600;">/${months === 1 ? 'mo' : months + ' mos'}</span>`;
       updateCalculatedEndDate();
     }
@@ -1126,7 +1413,7 @@
         if (isPendingPayment) pending++;
         if (isExpired) expired++;
         else active++;
-        revenue += parseFloat(u.plan_amount || 100);
+        revenue += parseFloat(u.plan_amount || 200);
       });
 
       document.getElementById('statTotalUsers').textContent = allUsers.length;
@@ -1154,7 +1441,7 @@
 
       section.style.display = 'block';
       listEl.innerHTML = pendingUsers.map(u => {
-        const paidAmt = parseFloat(u.payment_amount || 100).toFixed(0);
+        const paidAmt = parseFloat(u.payment_amount || 200).toFixed(0);
         const paidMonths = u.payment_months || 1;
         const paidDate = u.payment_date || '-';
         const paidApp = u.payment_app || 'UPI';
@@ -1224,7 +1511,7 @@
       tbody.innerHTML = filtered.map(u => {
         const { isExpired, isPendingPayment, daysLeft } = computeUserStatus(u);
         const initial = (u.name || 'U').charAt(0).toUpperCase();
-        const planAmt = parseFloat(u.plan_amount || 100).toFixed(0);
+        const planAmt = parseFloat(u.plan_amount || 200).toFixed(0);
         const months = u.plan_months || 1;
 
         const validityBadge = isExpired
@@ -1234,7 +1521,7 @@
              <div style="font-size:11px; color:var(--success); font-weight:700;">${daysLeft} day(s) remaining</div>`;
 
         const pDate = u.payment_date || u.subscription_start || '-';
-        const pAmt = parseFloat(u.payment_amount || u.plan_amount || 100).toFixed(0);
+        const pAmt = parseFloat(u.payment_amount || u.plan_amount || 200).toFixed(0);
         const pMos = u.payment_months || u.plan_months || 1;
         const pApp = u.payment_app || 'UPI / Admin Plan';
         const pUtr = u.payment_utr || 'Initial Plan';
@@ -1271,33 +1558,37 @@
 
         return `
           <tr>
-            <td>
+            <td data-label="User">
               <div class="user-cell">
                 <div class="avatar">${initial}</div>
-                <div>
+                <div style="min-width:0;">
                   <div style="font-weight:800; color:var(--text-primary);">${escapeHtml(u.name)}</div>
-                  <div style="font-size:12px; color:var(--text-secondary);">${escapeHtml(u.email)}</div>
+                  <div style="font-size:12px; color:var(--text-secondary); word-break:break-all;">${escapeHtml(u.email)}</div>
                   ${u.phone ? `<div style="font-size:11px; color:var(--text-secondary);">📞 ${escapeHtml(u.phone)}</div>` : ''}
                 </div>
               </div>
             </td>
-            <td>
-              <div style="font-weight:800; color:var(--primary);">₹${planAmt} (${months} Mo)</div>
-              <div style="font-size:11px; color:var(--text-secondary);">₹100 / Month Plan</div>
+            <td data-label="Plan">
+              <div>
+                <div style="font-weight:800; color:var(--primary);">₹${planAmt} (${months} Mo)</div>
+                <div style="font-size:11px; color:var(--text-secondary);">₹200 / Month Plan</div>
+              </div>
             </td>
-            <td>${validityBadge}</td>
-            <td>${paymentDetailsCell}</td>
-            <td>${statusBadge}</td>
-            <td style="text-align:right; white-space:nowrap;">
-              ${isPendingPayment
-                ? `<button class="btn btn-success btn-sm" onclick="openPaymentDetailsModal(${u.id})">✅ Check Payment & Confirm</button>
-                   <button class="btn btn-danger btn-sm" onclick="rejectUpiPayment(${u.id})">❌ Reject</button>`
-                : (isExpired
-                  ? `<button class="btn btn-success btn-sm" onclick="openPaymentDetailsModal(${u.id})">💳 Verify Payment / Reactivate</button>`
-                  : `<button class="btn btn-outline btn-sm" onclick="openPaymentDetailsModal(${u.id})">💳 Payment Details</button>
-                     <button class="btn btn-danger btn-sm" onclick="expireUserNow(${u.id}, '${escapeHtml(u.name)}')" title="Mark Plan Completed & Block Login">Expire / Block</button>`)
-              }
-              <button class="btn btn-outline btn-sm" style="color:var(--danger); border-color:#FECDD3;" onclick="deleteUser(${u.id}, '${escapeHtml(u.name)}')">🗑️</button>
+            <td data-label="Validity"><div>${validityBadge}</div></td>
+            <td data-label="Payment"><div>${paymentDetailsCell}</div></td>
+            <td data-label="Status"><div>${statusBadge}</div></td>
+            <td class="actions-cell" data-label="Actions">
+              <div class="action-group">
+                ${isPendingPayment
+                  ? `<button class="btn btn-success btn-sm" onclick="openPaymentDetailsModal(${u.id})">✅ Confirm</button>
+                     <button class="btn btn-danger btn-sm" onclick="rejectUpiPayment(${u.id})">❌ Reject</button>`
+                  : (isExpired
+                    ? `<button class="btn btn-success btn-sm" onclick="openPaymentDetailsModal(${u.id})">💳 Verify / Reactivate</button>`
+                    : `<button class="btn btn-outline btn-sm" onclick="openPaymentDetailsModal(${u.id})">💳 Payment Details</button>
+                       <button class="btn btn-danger btn-sm" onclick="expireUserNow(${u.id}, '${escapeHtml(u.name)}')" title="Mark Plan Completed & Block Login">Expire / Block</button>`)
+                }
+                <button class="btn btn-outline btn-sm" style="color:var(--danger); border-color:#FECDD3; flex:0 0 auto;" onclick="deleteUser(${u.id}, '${escapeHtml(u.name)}')" title="Delete User">🗑️</button>
+              </div>
             </td>
           </tr>
         `;
@@ -1322,19 +1613,31 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        if (res.ok) {
-          const json = await res.json();
-          if (json.status === 'success') {
-            showToast(`✅ ${json.message}`);
-            document.getElementById('addUserForm').reset();
-            document.getElementById('newUserPassword').value = 'password123';
-            initDates();
-            loadUsers();
-            return;
-          } else {
-            alert(json.message || 'Error creating user');
-            return;
-          }
+        const json = await res.json().catch(() => null);
+        if (res.ok && json && json.status === 'success') {
+          await upsertCloudRegistryUser({
+            id: (json.data && json.data.id) ? json.data.id : Date.now(),
+            name,
+            email,
+            phone,
+            password,
+            plan_name: (json.data && json.data.plan_name) ? json.data.plan_name : `Monthly Plan (₹200/mo)`,
+            plan_amount: plan_months * 200,
+            plan_months,
+            subscription_start,
+            subscription_end,
+            is_active: 1,
+            payment_status: 'VERIFIED'
+          });
+          showToast(`✅ ${json.message}`);
+          document.getElementById('addUserForm').reset();
+          document.getElementById('newUserPassword').value = 'password123';
+          initDates();
+          loadUsers();
+          return;
+        } else if (json && json.message) {
+          alert(json.message);
+          return;
         }
       } catch (_) {}
 
@@ -1346,8 +1649,8 @@
         email,
         phone,
         password,
-        plan_name: `Monthly Plan (₹100/mo)`,
-        plan_amount: plan_months * 100,
+        plan_name: `Monthly Plan (₹200/mo)`,
+        plan_amount: plan_months * 200,
         plan_months,
         subscription_start,
         subscription_end,
@@ -1362,7 +1665,7 @@
       }
       saveLocalUsers(list);
       await loadUsers();
-      showToast(`✅ User "${name}" created on live server with ₹${plan_months * 100} plan!`);
+      showToast(`✅ User "${name}" created on live server with ₹${plan_months * 200} plan!`);
       document.getElementById('addUserForm').reset();
       document.getElementById('newUserPassword').value = 'password123';
       initDates();
@@ -1370,7 +1673,7 @@
 
     function openReactivateModal(userId, name) {
       document.getElementById('reactivateUserId').value = userId;
-      document.getElementById('reactivateUserLabel').textContent = `Reactivate or extend ₹100/month subscription for "${name}"`;
+      document.getElementById('reactivateUserLabel').textContent = `Reactivate or extend ₹200/month subscription for "${name}"`;
       document.getElementById('reactivateModal').style.display = 'flex';
     }
 
@@ -1407,13 +1710,13 @@
         list[idx].subscription_start = today.toISOString().split('T')[0];
         list[idx].subscription_end = end.toISOString().split('T')[0];
         list[idx].plan_months = months;
-        list[idx].plan_amount = months * 100;
+        list[idx].plan_amount = months * 200;
         list[idx].is_active = 1;
         list[idx].payment_status = 'VERIFIED';
         saveLocalUsers(list);
         await upsertCloudRegistryUser(list[idx]);
         await loadUsers();
-        showToast(`✅ Reactivated for ${months} month(s) (₹${months * 100})!`);
+        showToast(`✅ Reactivated for ${months} month(s) (₹${months * 200})!`);
       }
     }
 
@@ -1427,7 +1730,7 @@
       document.getElementById('verifyPaymentMonths').value = String([1, 2, 3, 6, 12].includes(pMonths) ? pMonths : 1);
 
       const pDate = u.payment_date || u.subscription_start || '-';
-      const pAmt = parseFloat(u.payment_amount || u.plan_amount || (pMonths * 100)).toFixed(0);
+      const pAmt = parseFloat(u.payment_amount || u.plan_amount || (pMonths * 200)).toFixed(0);
       const pApp = u.payment_app || 'UPI / Direct';
       const pUtr = u.payment_utr || 'Not submitted yet';
       const pSender = u.payment_sender || u.phone || '-';
@@ -1438,7 +1741,7 @@
           : '✅ Confirmed & Active');
 
       document.getElementById('paymentDetailsCardBody').innerHTML = `
-        <div style="display:grid; grid-template-columns:145px 1fr; gap:6px 12px;">
+        <div class="payment-details-grid">
           <div style="color:var(--text-secondary); font-weight:600;">👤 User Name:</div>
           <div style="font-weight:800; color:var(--text-primary);">${escapeHtml(u.name)} (${escapeHtml(u.email)})</div>
 
@@ -1482,7 +1785,7 @@
       if (idx === -1) return;
 
       const u = list[idx];
-      const amt = (selectedMonths * 100).toFixed(0);
+      const amt = (selectedMonths * 200).toFixed(0);
       const today = new Date();
       const end = new Date();
       end.setMonth(end.getMonth() + selectedMonths);
@@ -1518,7 +1821,7 @@
 
       const u = list[idx];
       const months = parseInt(u.payment_months || 1, 10);
-      const amt = parseFloat(u.payment_amount || (months * 100)).toFixed(0);
+      const amt = parseFloat(u.payment_amount || (months * 200)).toFixed(0);
 
       if (!confirm(`Confirm that ₹${amt} UPI payment (UTR: ${u.payment_utr || '-'}) from "${u.name}" has been received?\n\nThis will activate their subscription for ${months} month(s) and unlock app login.`)) {
         return;

@@ -92,6 +92,9 @@ class ExpenseProvider with ChangeNotifier {
     final res = await _api.getDashboardSummary(userId: userId);
     if (res.success && res.data != null) {
       _dashboardSummary = res.data!;
+    } else {
+      _dashboardSummary = DashboardSummary();
+      _errorMessage = res.message;
     }
     _isLoading = false;
     notifyListeners();
@@ -126,6 +129,7 @@ class ExpenseProvider with ChangeNotifier {
     if (res.success && res.data != null) {
       _expenses = res.data!;
     } else {
+      _expenses = [];
       _errorMessage = res.message;
     }
     notifyListeners();

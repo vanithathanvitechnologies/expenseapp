@@ -5,27 +5,25 @@ import '../api/api_service.dart';
 class CategoryProvider with ChangeNotifier {
   final ApiService _api = ApiService();
 
-  List<CategoryModel> _categories =
-      List<CategoryModel>.from(ApiService.defaultExpenseCategories);
-  List<CategoryModel> _incomeCategories =
-      List<CategoryModel>.from(ApiService.defaultIncomeCategories);
+  List<CategoryModel> _categories = [];
+  List<CategoryModel> _incomeCategories = [];
   bool _isLoading = false;
   String? _errorMessage;
   int? _loadedUserId;
 
-  List<CategoryModel> get categories => _categories.isNotEmpty
-      ? _categories
-      : ApiService.defaultExpenseCategories;
+  List<CategoryModel> get categories => _categories;
 
-  List<CategoryModel> get incomeCategories => _incomeCategories.isNotEmpty
-      ? _incomeCategories
-      : ApiService.defaultIncomeCategories;
+  List<CategoryModel> get incomeCategories => _incomeCategories;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   int? get loadedUserId => _loadedUserId;
 
   Future<void> fetchCategories({int userId = 1}) async {
+    if (_loadedUserId != userId) {
+      _categories = [];
+      _incomeCategories = [];
+    }
     _loadedUserId = userId;
     _isLoading = true;
     _errorMessage = null;
@@ -35,19 +33,17 @@ class CategoryProvider with ChangeNotifier {
     final incRes = await _api.getIncomeCategories(userId: userId);
     _isLoading = false;
 
-    if (res.success && res.data != null && res.data!.isNotEmpty) {
+    if (res.success && res.data != null) {
       _categories = res.data!;
     } else {
-      _categories =
-          List<CategoryModel>.from(ApiService.defaultExpenseCategories);
+      _categories = [];
       _errorMessage = res.message;
     }
 
-    if (incRes.success && incRes.data != null && incRes.data!.isNotEmpty) {
+    if (incRes.success && incRes.data != null) {
       _incomeCategories = incRes.data!;
     } else {
-      _incomeCategories =
-          List<CategoryModel>.from(ApiService.defaultIncomeCategories);
+      _incomeCategories = [];
     }
 
     notifyListeners();

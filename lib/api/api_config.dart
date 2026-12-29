@@ -1,18 +1,25 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiConfig {
-  static const String _defaultBaseUrl = 'https://ttbilling.in/expenseapp/backend_api';
+  static const String _defaultBaseUrl = 'https://thanvibiz.app/expense/backend_api';
   static String baseUrl = _defaultBaseUrl;
-  static bool enableFallbackMockIfServerOffline = false; // Directly use live MySQL backend!
 
   static const String _keyBaseUrl = 'custom_base_url';
-  static const String _keyUseMock = 'use_mock_fallback';
 
   static Future<void> loadConfig() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      baseUrl = prefs.getString(_keyBaseUrl) ?? _defaultBaseUrl;
-      enableFallbackMockIfServerOffline = prefs.getBool(_keyUseMock) ?? false;
+      final saved = prefs.getString(_keyBaseUrl)?.trim();
+      if (saved == null ||
+          saved.isEmpty ||
+          saved.contains('ttbilling.in/expenseapp/backend_api')) {
+        baseUrl = _defaultBaseUrl;
+        if (saved != null && saved.contains('ttbilling.in/expenseapp/backend_api')) {
+          await prefs.setString(_keyBaseUrl, _defaultBaseUrl);
+        }
+      } else {
+        baseUrl = saved;
+      }
       if (baseUrl.endsWith('/')) {
         baseUrl = baseUrl.substring(0, baseUrl.length - 1);
       }
@@ -28,11 +35,5 @@ class ApiConfig {
     }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyBaseUrl, baseUrl);
-  }
-
-  static Future<void> setMockFallback(bool enable) async {
-    enableFallbackMockIfServerOffline = enable;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_keyUseMock, enable);
   }
 }

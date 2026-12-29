@@ -87,20 +87,33 @@ class IncomeSourceMeta {
   ];
 
   static List<IncomeSourceMeta> fromProvider(List<CategoryModel> incomeCats) {
-    final result = List<IncomeSourceMeta>.from(presets);
+    final result = <IncomeSourceMeta>[];
     for (final c in incomeCats) {
-      final exists = result.any(
+      final cleanName = c.name.trim();
+      if (cleanName.isEmpty) continue;
+      final matchedPreset = presets.where(
         (m) =>
-            m.enLabel.toLowerCase() == c.name.trim().toLowerCase() ||
-            m.taLabel.toLowerCase() == c.name.trim().toLowerCase() ||
-            m.key.toLowerCase() == c.name.trim().toLowerCase(),
+            m.enLabel.toLowerCase() == cleanName.toLowerCase() ||
+            m.taLabel.toLowerCase() == cleanName.toLowerCase() ||
+            m.key.toLowerCase() == cleanName.toLowerCase(),
       );
-      if (!exists) {
+      if (matchedPreset.isNotEmpty) {
+        final preset = matchedPreset.first;
         result.add(
           IncomeSourceMeta(
-            key: c.name.trim(),
-            enLabel: c.name.trim(),
-            taLabel: c.name.trim(),
+            key: preset.key,
+            enLabel: cleanName,
+            taLabel: preset.taLabel,
+            icon: IconHelper.getIcon(c.icon),
+            color: IconHelper.parseColor(c.color),
+          ),
+        );
+      } else {
+        result.add(
+          IncomeSourceMeta(
+            key: cleanName,
+            enLabel: cleanName,
+            taLabel: cleanName,
             icon: IconHelper.getIcon(c.icon),
             color: IconHelper.parseColor(c.color),
           ),
@@ -248,6 +261,23 @@ class _IncomeScreenState extends State<IncomeScreen> {
                       isTa
                           ? 'வருமானப் பதிவு நீக்கப்பட்டது!'
                           : 'Income entry deleted successfully!',
+                    ),
+                    backgroundColor: AppColors.danger,
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                );
+              } else if (mounted) {
+                final err = context.read<ExpenseProvider>().incomeErrorMessage;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      err ??
+                          (isTa
+                              ? 'வருமானப் பதிவை நீக்க முடியவில்லை'
+                              : 'Could not delete income entry'),
                     ),
                     backgroundColor: AppColors.danger,
                     behavior: SnackBarBehavior.floating,
@@ -977,10 +1007,11 @@ class _IncomeFormScreenState extends State<IncomeFormScreen> {
     final availableMetas = IncomeSourceMeta.fromProvider(
       catProv.incomeCategories,
     );
-    final validSourceType =
-        availableMetas.any((m) => m.key == _selectedSourceType)
+    final String? validSourceType = availableMetas.isEmpty
+        ? null
+        : (availableMetas.any((m) => m.key == _selectedSourceType)
             ? _selectedSourceType
-            : availableMetas.first.key;
+            : availableMetas.first.key);
 
     return Scaffold(
       appBar: AppBar(
@@ -1201,85 +1232,87 @@ class _IncomeFormScreenState extends State<IncomeFormScreen> {
                       ),
                       const SizedBox(height: 18),
 
-                      // Income Category Type Dropdown (Matches Category Dropdown in AddEditExpenseScreen)
-                      Text(
-                        isTa ? 'வருமான வகை' : 'Income Category',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF9F8FE),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.cardBorder),
-                        ),
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton<String>(
-                            isExpanded: true,
-                            value: validSourceType,
-                            items: availableMetas.map((meta) {
-                              return DropdownMenuItem<String>(
-                                value: meta.key,
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(6),
-                                      decoration: BoxDecoration(
-                                        color: meta.color.withOpacity(0.15),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Icon(
-                                        meta.icon,
-                                        color: meta.color,
-                                        size: 18,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        meta.label(isTa),
-                                        style: const TextStyle(
-                                          color: AppColors.textPrimary,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }).toList(),
-                            onChanged: (val) {
-                              if (val != null) {
-                                final meta = availableMetas
-                                    .firstWhere((m) => m.key == val);
-                                setState(() {
-                                  _selectedSourceType = val;
-                                  if (_sourceController.text.trim().isEmpty ||
-                                      availableMetas.any(
-                                        (p) =>
-                                            p.enLabel ==
-                                                _sourceController.text.trim() ||
-                                            p.taLabel ==
-                                                _sourceController.text.trim(),
-                                      )) {
-                                    _sourceController.text = meta.label(isTa);
-                                  }
-                                });
-                              }
-                            },
+                      // Income Category Type Dropdown (Strictly from live DB income categories)
+                      if (availableMetas.isNotEmpty) ...[
+                        Text(
+                          isTa ? 'வருமான வகை' : 'Income Category',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 18),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF9F8FE),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: AppColors.cardBorder),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              isExpanded: true,
+                              value: validSourceType,
+                              items: availableMetas.map((meta) {
+                                return DropdownMenuItem<String>(
+                                  value: meta.key,
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(6),
+                                        decoration: BoxDecoration(
+                                          color: meta.color.withOpacity(0.15),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Icon(
+                                          meta.icon,
+                                          color: meta.color,
+                                          size: 18,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          meta.label(isTa),
+                                          style: const TextStyle(
+                                            color: AppColors.textPrimary,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (val) {
+                                if (val != null) {
+                                  final meta = availableMetas
+                                      .firstWhere((m) => m.key == val);
+                                  setState(() {
+                                    _selectedSourceType = val;
+                                    if (_sourceController.text.trim().isEmpty ||
+                                        availableMetas.any(
+                                          (p) =>
+                                              p.enLabel ==
+                                                  _sourceController.text.trim() ||
+                                              p.taLabel ==
+                                                  _sourceController.text.trim(),
+                                        )) {
+                                      _sourceController.text = meta.label(isTa);
+                                    }
+                                  });
+                                }
+                              },
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                      ],
 
                       // Date Picker Card (Matches AddEditExpenseScreen)
                       GestureDetector(

@@ -32,34 +32,6 @@ class _VoiceExpenseSheetState extends State<VoiceExpenseSheet> with SingleTicker
   // Selected language: 'en' (English - Default) or 'ta' (Tamil)
   String _selectedLanguage = 'en';
 
-  final List<Map<String, String>> _sampleVoicePhrases = [
-    // English Phrases (Default)
-    {'text': 'Employee salary 25000 bank', 'lang': 'en', 'label': 'Salary 25000 ➔ Staff'},
-    {'text': 'Staff allowance 500 cash', 'lang': 'en', 'label': 'Allowance 500 ➔ Staff'},
-    {'text': 'Petrol 200 rupees cash', 'lang': 'en', 'label': 'Petrol 200 ➔ Transport'},
-    {'text': 'Lunch biryani 350 gpay', 'lang': 'en', 'label': 'Biryani 350 ➔ Food'},
-    {'text': 'Groceries 1200 upi', 'lang': 'en', 'label': 'Groceries 1200 ➔ Daily'},
-    {'text': 'Electricity bill 650 gpay', 'lang': 'en', 'label': 'Electricity 650 ➔ Bills'},
-    {'text': 'Gym membership 1500', 'lang': 'en', 'label': '✨ Gym 1500 (New Cat)'},
-    {'text': 'Temple donation 500 upi', 'lang': 'en', 'label': '✨ Donation 500 (New Cat)'},
-    {'text': 'House rent 8000', 'lang': 'en', 'label': '✨ Rent 8000 (New Cat)'},
-    {'text': 'Doctor medicine 350 cash', 'lang': 'en', 'label': 'Medicine 350 ➔ Medical'},
-
-    // Tamil Phrases
-    {'text': 'பணியாளர் சம்பளம் 25000 வங்கி', 'lang': 'ta', 'label': 'சம்பளம் 25000 ➔ பணியாளர்'},
-    {'text': 'பணியாளர் படி 500 ரொக்கம்', 'lang': 'ta', 'label': 'படி 500 ➔ பணியாளர்'},
-    {'text': 'சாப்பாடு மற்றும் டீ 150 ரூபாய் ஜிபே', 'lang': 'ta', 'label': 'சாப்பாடு 150 ➔ உணவு'},
-    {'text': 'பெட்ரோல் ஐந்நூறு ரூபாய் ரொக்கம்', 'lang': 'ta', 'label': 'பெட்ரோல் 500 ➔ போக்குவரத்து'},
-    {'text': 'ஜிம் 1500 ஜிபே', 'lang': 'ta', 'label': '✨ ஜிம் 1500 ➔ உடற்பயிற்சி'},
-    {'text': 'கோவில் காணிக்கை 200', 'lang': 'ta', 'label': '✨ கோவில் 200 ➔ காணிக்கை'},
-    {'text': 'வாடகை எட்டாயிரம்', 'lang': 'ta', 'label': '✨ வாடகை 8000 ➔ வீட்டு வாடகை'},
-    {'text': 'மளிகை 1200 ஜிபே', 'lang': 'ta', 'label': 'மளிகை 1200 ➔ மளிகை'},
-    {'text': 'மருந்து 350 ரொக்கம்', 'lang': 'ta', 'label': 'மருந்து 350 ➔ மருத்துவம்'},
-    {'text': 'கரண்ட் பில் 650 ஜிபே', 'lang': 'ta', 'label': 'கரண்ட் பில் 650 ➔ பில்கள்'},
-    {'text': 'புக்ஸ் 350', 'lang': 'ta', 'label': '✨ புக்ஸ் 350 ➔ படிப்பு'},
-    {'text': 'தோட்டம் 400', 'lang': 'ta', 'label': '✨ தோட்டம் 400 ➔ தோட்டம்'},
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -164,20 +136,6 @@ class _VoiceExpenseSheetState extends State<VoiceExpenseSheet> with SingleTicker
     });
   }
 
-  void _applySamplePhrase(String phrase) {
-    final catProv = context.read<CategoryProvider>();
-    setState(() {
-      _spokenText = phrase;
-      _parsedResult = VoiceService.parseVoiceText(
-        phrase,
-        catProv.categories,
-        lang: _selectedLanguage,
-      );
-      _isListening = false;
-    });
-    _voiceService.stopListening();
-  }
-
   Future<void> _saveVoiceExpense() async {
     if (_parsedResult == null || _parsedResult!.amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -185,7 +143,7 @@ class _VoiceExpenseSheetState extends State<VoiceExpenseSheet> with SingleTicker
           content: Text(
             _selectedLanguage == 'ta'
                 ? 'செலவு தொகையுடன் பேசுங்கள் (எ.கா: பெட்ரோல் 200)'
-                : 'Please speak or select a valid expense with amount (e.g., Petrol 200)',
+                : 'Please speak a valid expense with amount (e.g., Petrol 200)',
           ),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -270,6 +228,20 @@ class _VoiceExpenseSheetState extends State<VoiceExpenseSheet> with SingleTicker
         SnackBar(
           content: Text(successText),
           backgroundColor: AppColors.success,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            expProv.errorMessage ??
+                (_selectedLanguage == 'ta'
+                    ? 'செலவை சேமிக்க முடியவில்லை. இணைய இணைப்பை சரிபார்க்கவும்.'
+                    : 'Could not save expense. Please check your internet connection.'),
+          ),
+          backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -771,42 +743,47 @@ class _VoiceExpenseSheetState extends State<VoiceExpenseSheet> with SingleTicker
                 ),
               ),
             ] else ...[
-              // Quick Test Suggestions
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Row(
+              // Clean Non-Clickable Speaking Guide (No dummy tap-to-insert data)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8F7FF),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFE9D5FF)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.touch_app_rounded, size: 14, color: AppColors.textSecondary),
-                    const SizedBox(width: 4),
+                    Row(
+                      children: [
+                        const Icon(Icons.tips_and_updates_rounded, size: 15, color: AppColors.primary),
+                        const SizedBox(width: 6),
+                        Text(
+                          _selectedLanguage == 'ta'
+                              ? 'எப்படி பேசுவது (வழிகாட்டி):'
+                              : 'How to speak (Voice Format):',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
                     Text(
-                      _selectedLanguage == 'ta' ? 'மாதிரி வாக்கியங்கள் (தொட்டு சோதிக்கவும்):' : 'Sample Phrases (Tap to test):',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+                      _selectedLanguage == 'ta'
+                          ? 'மைக் பொத்தானை அழுத்தி பொருள் + தொகை + செலுத்தும் முறையைப் பேசவும்.\nஉதாரணம்: "பெட்ரோல் 200 ரொக்கம்" அல்லது "சாப்பாடு 150 ஜிபே"'
+                          : 'Tap the microphone and speak Item + Amount + Payment mode.\nExample: "Petrol 200 cash" or "Lunch 150 gpay"',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        height: 1.45,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _sampleVoicePhrases
-                    .where((item) => item['lang'] == _selectedLanguage)
-                    .map((item) {
-                  final isNew = item['label']!.contains('New Cat') || item['label']!.contains('✨');
-                  return ActionChip(
-                    label: Text(
-                      item['label']!,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: isNew ? FontWeight.bold : FontWeight.normal,
-                        color: isNew ? const Color(0xFF7C3AED) : AppColors.textPrimary,
-                      ),
-                    ),
-                    backgroundColor: isNew ? const Color(0xFFFAF5FF) : const Color(0xFFF5F3FF),
-                    side: BorderSide(color: isNew ? const Color(0xFFD8B4FE) : const Color(0xFFE9D5FF)),
-                    onPressed: () => _applySamplePhrase(item['text']!),
-                  );
-                }).toList(),
               ),
             ],
           ],

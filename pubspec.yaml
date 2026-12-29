@@ -1,5 +1,5 @@
 name: expenseapp
-description: "A new Flutter project."
+description: "Thanvibiz Expense Tracker — Bilingual English & Tamil Voice AI Expense & Income Manager."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -43,6 +43,7 @@ dependencies:
   permission_handler: ^11.3.1
   shared_preferences: ^2.5.6
   google_fonts: ^9.0.0
+  razorpay_flutter: ^1.4.7
 
 dev_dependencies:
   flutter_test:
